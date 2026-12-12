@@ -1,9 +1,13 @@
 name: CNN cognition checks
 on:
   push:
-    branches: [cnn]
+    branches: [cnn, runtime-integration]
   pull_request:
     paths:
+      - 'src/marvel/runtime.py'
+      - 'scripts/monitor.py'
+      - 'scripts/evaluate_events.py'
+      - 'tests/test_phase1_runtime.py'
       - 'src/marvel/training/**'
       - 'src/marvel/cognition/cnn*'
       - 'scripts/*dataset.py'

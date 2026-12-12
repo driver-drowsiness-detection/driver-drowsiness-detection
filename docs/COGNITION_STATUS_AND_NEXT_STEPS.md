@@ -1,5 +1,7 @@
 # Cognition status and next steps
 
+For the December runtime, final MRL test, camera comparison and open hardware checks see [the Phase 1 decision record](PHASE1_DECISIONS.md). The dated entries below describe earlier milestones.
+
 ## 10 November 2026: public data replaces immediate teammate collection
 
 The user chose public datasets. Downloaded and checksum-verified the official

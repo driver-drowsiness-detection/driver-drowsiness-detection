@@ -1,0 +1,138 @@
+"""Bilateral classification on CEW stills or reviewed recorder frames."""
+import argparse
+from collections import Counter, defaultdict
+import csv
+import json
+from pathlib import Path
+
+from monitor import ROOT, verified_profile
+from marvel.cognition.camera_pipeline import CameraCognition
+from marvel.cognition.cnn_inference import OpenCVCNN, sha256
+from marvel.contracts import Frame
+from marvel.perception.config import load_config
+from marvel.perception.detection import Detector
+from marvel.training.dataset import read_manifest
+
+
+def ratio(n, d):
+    return n / d if d else None
+
+
+def summarize(pairs):
+    c = Counter(pairs)
+    tp, tn = c["CLOSED", "CLOSED"], c["OPEN", "OPEN"]
+    fp, fn = c["OPEN", "CLOSED"], c["CLOSED", "OPEN"]
+    unknown_closed, unknown_open = c["CLOSED", "UNKNOWN"], c["OPEN", "UNKNOWN"]
+    return dict(total=len(pairs), tp=tp, tn=tn, fp=fp, fn=fn,
+                unknown_open=unknown_open, unknown_closed=unknown_closed,
+                coverage=ratio(tp + tn + fp + fn, len(pairs)),
+                precision=ratio(tp, tp + fp), recall_when_known=ratio(tp, tp + fn),
+                f1_when_known=ratio(2 * tp, 2 * tp + fp + fn),
+                recall_including_unknown=ratio(tp, tp + fn + unknown_closed))
+
+
+def compare(samples):
+    results, common = defaultdict(list), defaultdict(list)
+    for label, modes in samples:
+        states = {name: mode["decision"]["observation"] for name, mode in modes.items()}
+        if set(states) != {"ear", "cnn", "fusion"}:
+            raise ValueError("All three modes required")
+        for name, state in states.items():
+            results[name].append((label, state))
+            if "UNKNOWN" not in states.values():
+                common[name].append((label, state))
+    if not results:
+        raise ValueError("No labelled pairs")
+    return {name: dict(all_faces=summarize(pairs), jointly_decided=summarize(common[name]))
+            for name, pairs in results.items()}
+
+
+def cew_samples(folder, bundle):
+    import cv2
+    from inspect_cew_release import inspect_release
+
+    config = load_config("configs/runtime.yaml", ROOT)
+    cnn = OpenCVCNN(ROOT / bundle["onnx"], bundle["checkpoint_sha256"])
+    comparison = json.loads((ROOT / bundle["comparison"]).read_text())
+    policy = {key.replace("-seconds", "-s").replace("-", "_"): value
+              for key, value in bundle["policy"].items()}
+    pipeline = CameraCognition(policy=policy, run_id="cew", model=cnn,
+                               cnn_threshold=bundle["cnn_threshold"], comparison=comparison)
+    rows, _ = inspect_release(folder)
+    detector = Detector(config["landmarker"], config["driver_roi"], config["quality"])
+    try:
+        for i, row in enumerate(rows):
+            detector.invalidate()
+            image = cv2.imread(row["image_path"])
+            if image is None:
+                raise ValueError("CEW image unreadable")
+            frame = Frame(str(i), float(i), image)
+            eyes, status, metrics = detector.process(frame)
+            result = pipeline.update(frame.sample_id, frame.t, eyes, status, metrics, image.shape)
+            yield row["source_face_class"].upper(), result["modes"]
+    finally:
+        detector.close()
+
+
+def reviewed_samples(manifest, log, recording):
+    # Match on path, time and side. Never fill blanks with recorder prompts.
+    groups = defaultdict(dict)
+    for row in read_manifest(manifest):
+        if row["eye_side"] not in ("left", "right"):
+            raise ValueError("Reviewed left and right labels required")
+        key = (row["frame_path"], float(row["timestamp_s"]))
+        if row["eye_side"] in groups[key]:
+            raise ValueError("Repeated frame label")
+        groups[key][row["eye_side"]] = row["label"]
+    labels = {}
+    with recording.open(encoding="utf-8-sig", newline="") as stream:
+        for item in csv.DictReader(stream):
+            key = (str((recording.parent / item["frame_path"]).resolve()), float(item["timestamp_s"]))
+            if key in groups:
+                pair = groups.pop(key)
+                if len(pair) == 2 and pair["left"] == pair["right"] and pair["left"]:
+                    labels[int(item["saved_index"])] = (key[1], "CLOSED" if pair["left"] == "1" else "OPEN")
+    if groups:
+        raise ValueError("Labels from another recording")
+    with log.open(encoding="utf-8") as stream:
+        header = json.loads(next(stream))
+        if header["synthetic"] or header["recording_sha256"] != sha256(recording):
+            raise ValueError("Expected a matching single recording")
+        end = None
+        for line in stream:
+            row = json.loads(line)
+            if row["run_id"] != header["run_id"] or end:
+                raise ValueError("Mixed runs")
+            if row["type"] == "run_end":
+                end = row
+            if row["type"] == "observation" and row["frame_index"] in labels:
+                t, label = labels.pop(row["frame_index"])
+                if row["t"] != t:
+                    raise ValueError("Mismatched frame time")
+                yield label, row["modes"]
+        if labels or not end:
+            raise ValueError("Incomplete reviewed replay")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--cew", type=Path)
+    source.add_argument("--reviewed", type=Path, nargs=3, metavar=("PREPARED", "LOG", "FRAMES"))
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if args.cew:
+        bundle = verified_profile("configs/runtime.yaml")
+        samples = cew_samples(args.cew, bundle)
+        meta = dict(source="CEW face classes, unresolved identity overlap", bundle=bundle["id"])
+    else:
+        samples = reviewed_samples(*args.reviewed)
+        meta = dict(source="reviewed matching bilateral labels", log_sha256=sha256(args.reviewed[1]),
+                    manifest_sha256=sha256(args.reviewed[0]))
+    result = dict(**meta, modes=compare(samples))
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, indent=2, allow_nan=False)
+
+
+if __name__ == "__main__":
+    main()

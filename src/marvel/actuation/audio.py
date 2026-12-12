@@ -1,5 +1,9 @@
 """One bounded fixed tone in a worker; capture never waits for playback."""
 from concurrent.futures import ThreadPoolExecutor
+import math
+import shutil
+import struct
+import subprocess
 import sys
 
 
@@ -8,11 +12,25 @@ def windows_tone():
     winsound.Beep(900, 400)
 
 
+def alsa_tone():
+    """400 ms mono PCM. Use the board's configured default ALSA output."""
+    samples = (round(5000 * math.sin(2 * math.pi * 900 * i / 16000))
+               for i in range(6400))
+    subprocess.run(["aplay", "-q", "-t", "raw", "-f", "S16_LE", "-c", "1", "-r", "16000"],
+                   input=struct.pack("<6400h", *samples), check=True, timeout=3)
+
+
+def system_player():
+    if sys.platform == "win32":
+        return windows_tone
+    if sys.platform.startswith("linux") and shutil.which("aplay"):
+        return alsa_tone
+    raise RuntimeError("Tone playback needs Windows or Linux with ALSA aplay")
+
+
 class FixedAlert:
     def __init__(self, player=None):
-        if player is None and sys.platform != "win32":
-            raise RuntimeError("Fixed audio currently needs Windows; Jetson audio adapter is pending")
-        self.player = player or windows_tone
+        self.player = player or system_player()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="marvel_audio")
         self.future = None
         self.event_id = self.last_submitted = None
@@ -46,5 +64,4 @@ class FixedAlert:
     def close(self):
         if not self.closed:
             self.closed = True
-            # The built-in backend is a single 400 ms call. Wait only at shutdown.
-            self.pool.shutdown(wait=True, cancel_futures=True)
+            self.pool.shutdown(wait=True)

@@ -1,10 +1,12 @@
 """Laptop cognition with EAR, optional CNN comparison, fixed audio and speech."""
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
 import time
 import uuid
+from datetime import datetime, timezone
 from time import perf_counter
 
 from marvel.contracts import Frame
@@ -18,11 +20,19 @@ from marvel.perception.pipeline import process_frame
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def main(argv=None):
+def video_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main(argv=None, *, bundle_id=None):
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--image", type=Path)
     source.add_argument("--video", type=Path)
+    source.add_argument("--frames", type=Path, help="Recorder frames.csv")
+    parser.add_argument("--passes", type=int, default=1, help="Repeat a recording for stress testing")
+    parser.add_argument("--paced", action="store_true", help="Follow the original recording clock")
     source.add_argument("--camera", action="store_true")
     parser.add_argument("--config", default="configs/runtime.yaml")
     parser.add_argument("--output", type=Path, required=True)
@@ -35,6 +45,7 @@ def main(argv=None):
     parser.add_argument("--cnn-temperature", type=float, default=1.0)
     parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     parser.add_argument("--comparison-config", type=Path)
+    parser.add_argument("--ear-fit", type=Path, help="Reviewed local EAR calibration report")
     parser.add_argument("--alert-mode", choices=("ear", "cnn", "fusion"), default="ear")
     parser.add_argument("--voice", choices=("fixed", "llm"))
     parser.add_argument("--voice-model", type=Path, default=Path("models/llm/SmolLM2-360M-Instruct"))
@@ -47,10 +58,14 @@ def main(argv=None):
         parser.add_argument("--" + flag, type=float, default=default)
     parser.add_argument("--max-frames", type=int)
     parser.add_argument("--display", action="store_true")
-    parser.add_argument("--audio", action="store_true", help="Opt into a bounded Windows fixed tone")
+    parser.add_argument("--audio", action="store_true", help="Play a bounded Windows or ALSA tone")
     parser.add_argument("--synthetic-source", action="store_true",
                         help="Mark generated/test media; never use it as accuracy evidence")
     args = parser.parse_args(argv)
+    if args.passes < 1 or (not args.frames and (args.paced or args.passes != 1)):
+        parser.error("Pacing and positive repeat counts require a recording")
+    if args.passes > 1:
+        args.synthetic_source = True
     if args.max_frames is not None and args.max_frames <= 0:
         parser.error("max-frames must be positive")
     if args.max_seconds is not None and (not math.isfinite(args.max_seconds) or args.max_seconds <= 0):
@@ -85,6 +100,12 @@ def main(argv=None):
         parser.error("CNN or fusion settings require a CNN checkpoint or ONNX artifact")
     comparison_config = (json.loads(args.comparison_config.read_text(encoding="utf-8"))
                          if args.comparison_config else None)
+    if args.ear_fit:
+        from marvel.cognition.ear_classifier import load_fit
+        mapping, cutoff = load_fit(args.ear_fit, settings)
+        policy["ear_threshold"] = cutoff
+        if comparison_config:
+            comparison_config["ear_calibration"] = mapping
     cognition = CameraCognition(policy=policy, run_id=run_id, model=model,
         cnn_threshold=args.cnn_threshold, comparison=comparison_config,
         alert_mode=args.alert_mode, pose_calibration=pose_calibration)
@@ -93,13 +114,19 @@ def main(argv=None):
     import cv2
     capture = detector = audio = speech = None
     count, heartbeat_index = 0, 0
-    last_received = time.monotonic()
-    source_kind = "camera" if args.camera else "video" if args.video else "image"
+    source_kind = "camera" if args.camera else "video" if args.video else "frames" if args.frames else "image"
     try:
         with JsonLogger(args.output) as log:
+            args.output = Path(log.stream.name)
             log.write(dict(schema=1, type="run", run_id=run_id,
+                           started_utc=datetime.now(timezone.utc).isoformat(), bundle_id=bundle_id,
+                           ear_fit_sha256=sha256(args.ear_fit) if args.ear_fit else None,
+                           audio_enabled=args.audio,
+                           passes=args.passes, paced=args.paced,
+                           recording_sha256=sha256(args.frames) if args.frames else None,
+                           video_sha256=video_digest(args.video) if args.video else None,
                            synthetic=args.synthetic_source, source_kind=source_kind,
-                           source=str(args.video or args.image or settings["capture"]["source"]),
+                           source=str(args.frames or args.video or args.image or settings["capture"]["source"]),
                            clock="monotonic_read_completion" if args.camera else "media_seconds",
                            experimental_policy=policy, perception_config=settings,
                            cnn=model_identity, comparison_config=comparison_config,
@@ -118,6 +145,9 @@ def main(argv=None):
             if args.camera:
                 from marvel.perception.capture import LiveCapture
                 capture = LiveCapture(settings["capture"])
+            elif args.frames:
+                from marvel.perception.recording import recorded_frames
+                recording = recorded_frames(args.frames, args.passes, args.paced, synthetic=args.synthetic_source)
             elif args.video:
                 capture = cv2.VideoCapture(str(args.video))
                 if not capture.isOpened():
@@ -127,6 +157,7 @@ def main(argv=None):
                 if image is None:
                     raise ValueError("Cannot read image")
             loop_started = perf_counter()
+            last_received = time.monotonic()
             while True:
                 if args.max_seconds is not None and perf_counter() - loop_started >= args.max_seconds:
                     break
@@ -147,6 +178,12 @@ def main(argv=None):
                             record = cognition.update(f"heartbeat:{heartbeat_index}", now, [], "capture_stall")
                             log.write(dict(schema=1, type="observation", run_id=run_id,
                                            synthetic=args.synthetic_source, **record))
+                            if args.display:
+                                import numpy as np
+                                blank = np.zeros((240, 600, 3), dtype=np.uint8)
+                                cv2.putText(blank, "UNKNOWN    Waiting for camera", (25, 125),
+                                            cv2.FONT_HERSHEY_SIMPLEX, .8, (64, 193, 255), 2)
+                                cv2.imshow("MARVEL cognition", blank)
                         if now - last_received > settings["capture_timeout_s"]:
                             raise RuntimeError("Camera stalled beyond capture_timeout_s")
                         if args.display and cv2.waitKey(1) & 0xFF in (27, ord("q")):
@@ -158,9 +195,17 @@ def main(argv=None):
                         log.write(dict(schema=1, type="discarded_frame", run_id=run_id,
                                        sample_id=frame.sample_id, t=frame.t, reason="before_last_update"))
                         continue
+                    processing_started = perf_counter()
                     eyes, status, metrics, age = process_frame(frame, detector, settings["max_frame_age_s"])
                 else:
-                    if args.video:
+                    if args.frames:
+                        item = next(recording, None)
+                        if item is None:
+                            break
+                        t, image, cycle, index = item
+                        if cycle and index == 0:
+                            detector.invalidate()
+                    elif args.video:
                         ok, image = capture.read()
                         if not ok:
                             break
@@ -170,6 +215,7 @@ def main(argv=None):
                     if not math.isfinite(t) or (cognition.trigger.last is not None and t <= cognition.trigger.last):
                         raise ValueError("Video timestamps must be finite and strictly increasing")
                     frame = Frame(f"{run_id}:{count}", t, image)
+                    processing_started = perf_counter()
                     eyes, status, metrics = detector.process(frame)
                     age = None  # Media time is not comparable to a live wall clock.
                 decision_started = perf_counter()
@@ -178,6 +224,8 @@ def main(argv=None):
                 cognition_ms = (perf_counter() - decision_started) * 1000
                 decision_age_s = age + cognition_ms / 1000 if args.camera else None
                 log.write(dict(schema=1, type="observation", run_id=run_id,
+                               processing_ms=(perf_counter() - processing_started) * 1000,
+                               frame_index=count, elapsed_s=perf_counter() - loop_started,
                                synthetic=args.synthetic_source, read_age_s=age,
                                cognition_ms=cognition_ms, decision_age_s=decision_age_s, **record))
                 for event in record["decision"]["events"]:
@@ -190,16 +238,8 @@ def main(argv=None):
                                        event_id=event["event_id"], status=speech.submit(event)))
                 count += 1
                 if args.display:
-                    view = image.copy() if not args.camera else frame.image.copy()
-                    label = f"{args.alert_mode.upper()} {record['decision']['state']} | coverage {record['rolling']['coverage']:.0%}"
-                    cv2.putText(view, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 255, 255), 2)
-                    for index, (mode, mode_record) in enumerate(record["modes"].items()):
-                        values = ', '.join(f"{e['side']}={e['value']:.3f}" if e['valid'] else f"{e['side']}=UNKNOWN"
-                                           for e in mode_record["estimates"])
-                        text = f"{mode}: {mode_record['decision']['state']} {values}"
-                        cv2.putText(view, text, (10, 60 + 25 * index), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 255, 255), 1)
-                    cv2.putText(view, f"{status} | experimental settings | q to quit", (10, view.shape[0] - 15),
-                                cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 255, 255), 1)
+                    from marvel.observability.overlay import draw_monitor
+                    view = draw_monitor(frame, eyes, record, bundle_id, count / (perf_counter() - loop_started))
                     cv2.imshow("MARVEL cognition", view)
                     if cv2.waitKey(1) & 0xFF in (27, ord("q")):
                         break

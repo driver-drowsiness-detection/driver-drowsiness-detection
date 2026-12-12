@@ -14,6 +14,8 @@ from marvel.observability.logger import JsonLogger
 
 
 def replay(output, run_id):
+    if Path(output).exists():
+        raise FileExistsError(output)
     # Demonstration values only; these are not fitted detection settings.
     config = dict(close_s=1.5, recover_s=0.5, max_gap_s=0.25, unavailable_s=2.0)
     trigger = Trigger(**config, mode="synthetic", run_id=run_id)

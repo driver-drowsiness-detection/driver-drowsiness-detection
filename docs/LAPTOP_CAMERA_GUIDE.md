@@ -1,5 +1,7 @@
 # Laptop camera application
 
+The [current Windows guide](RUN_MARVEL.md) covers the integrated launcher, bundled models and calibration. The commands below remain the earlier manual workflow.
+
 Updated 9 November 2026. Laptop development is the current priority. The user
 reports that Nano cooling is unavailable, so board validation is deferred.
 

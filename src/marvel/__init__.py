@@ -1,1 +1,1 @@
-"""MARVEL package scaffold. Runtime behaviour is pending."""
+"""MARVEL eye closure monitoring and comparison tools."""

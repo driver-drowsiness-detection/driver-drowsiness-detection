@@ -1,1 +1,1 @@
-"""MARVEL package scaffold. Runtime behaviour is pending."""
+"""Eye evidence, score fusion and time based alert decisions."""

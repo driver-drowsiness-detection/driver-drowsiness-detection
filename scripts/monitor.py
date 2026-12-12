@@ -1,0 +1,92 @@
+"""Run the versioned Phase 1 comparison. Default to the laptop webcam."""
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import sys
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from marvel import runtime
+from marvel.cognition.cnn_inference import sha256
+from marvel.perception.config import load_config
+
+
+def verified_profile(config, ear_only=False):
+    bundle = json.loads((ROOT / "configs/phase1.json").read_text(encoding="utf-8"))
+    settings = load_config(config, ROOT)
+    expected = {Path(settings["landmarker"]): bundle["landmark_sha256"]}
+    if not ear_only:
+        assets = {bundle["onnx"], bundle["onnx"] + ".json", bundle["comparison"]}
+        if set(bundle["files"]) != assets:
+            raise ValueError("Incomplete Phase 1 asset manifest")
+        expected.update({ROOT / path: digest for path, digest in bundle["files"].items()})
+    for path, digest in expected.items():
+        if not path.is_file() or sha256(path) != digest:
+            raise ValueError(f"Missing or changed Phase 1 asset {path}. See docs/RUN_MARVEL.md")
+    return bundle
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    media = parser.add_mutually_exclusive_group()
+    for name in ("frames", "image", "video"):
+        media.add_argument("--" + name, type=Path)
+    parser.add_argument("--config", type=Path, default=ROOT / "configs/runtime.yaml")
+    parser.add_argument("--mode", choices=("ear", "cnn", "fusion"), default="ear")
+    parser.add_argument("--ear-only", action="store_true", help="Skip both CNN and fusion")
+    parser.add_argument("--ear-fit", type=Path, help="Apply a reviewed camera calibration report")
+    parser.add_argument("--voice", choices=("fixed", "llm"))
+    parser.add_argument("--silent", action="store_true")
+    parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--seconds", type=float)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--paced", action="store_true")
+    parser.add_argument("--passes", type=int, default=1)
+    parser.add_argument("--synthetic", action="store_true")
+    args = parser.parse_args(argv)
+    if args.ear_only and args.mode != "ear":
+        parser.error("EAR only requires ear mode")
+    if args.voice and (args.silent or sys.platform != "win32"):
+        parser.error("Voice requires audible Windows mode")
+    bundle = verified_profile(args.config, args.ear_only)
+    tag = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:8]
+    output = args.output or ROOT / "reports/local" / f"monitor_{tag}.jsonl"
+    if output.exists():
+        raise FileExistsError(output)
+    options = ["--config", str(args.config), "--output", str(output), "--alert-mode", args.mode,
+               "--passes", str(args.passes)]
+    for key, value in bundle["policy"].items():
+        options.extend(["--" + key, str(value)])
+    if args.ear_fit:
+        options.extend(["--ear-fit", str(args.ear_fit)])
+    if not args.ear_only:
+        options.extend(["--cnn-onnx", str(ROOT / bundle["onnx"]),
+                        "--cnn-threshold", str(bundle["cnn_threshold"]),
+                        "--comparison-config", str(ROOT / bundle["comparison"])])
+    for name in ("frames", "image", "video"):
+        if getattr(args, name):
+            options.extend(["--" + name, str(getattr(args, name))])
+            break
+    else:
+        options.append("--camera")
+    if not args.headless:
+        options.append("--display")
+    if not args.silent:
+        options.append("--audio")
+    if args.paced:
+        options.append("--paced")
+    if args.synthetic:
+        options.append("--synthetic-source")
+    if args.voice:
+        options.extend(["--voice", args.voice, "--voice-model", str(ROOT / "models/llm/SmolLM2-360M-Instruct")])
+    if args.seconds is not None:
+        options.extend(["--max-seconds", str(args.seconds)])
+    print(f"MARVEL {bundle['id']} | experimental | alerts from {args.mode} | log {output}", flush=True)
+    runtime.main(options, bundle_id=bundle["id"] + (".local" if args.ear_fit else ""))
+
+
+if __name__ == "__main__":
+    main()

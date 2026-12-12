@@ -1,5 +1,7 @@
 # Jetson camera and perception handoff
 
+For the integrated runtime use [the current Nano switch guide](JETSON_SWITCH.md). The branch and setup notes below describe the earlier perception milestone.
+
 Do not install the Windows lock or copy a Windows environment onto the Nano.
 The same source contracts are the target, but actual Python/OpenCV/MediaPipe
 compatibility determines whether the full program can run on this board.

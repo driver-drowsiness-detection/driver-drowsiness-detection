@@ -1,8 +1,29 @@
 """Independent EAR baseline. Owner: Vishruth; reviewer: Arushi."""
 import math
+import json
 
 from marvel.contracts import Estimate, OPEN, CLOSED, UNKNOWN
 from .features import aspect_ratio, sigmoid
+
+
+def load_fit(path, settings):
+    """Use the fitted midpoint only with its original perception settings."""
+    from .cnn_inference import sha256
+
+    report = json.loads(path.read_text(encoding="utf-8"))
+    prep = report["preparation"]
+    if (report["schema"] != 1 or report["test_evaluated"] is not False
+            or report["validation_labels_used_for_fit"] is not False
+            or report["fit"]["at_direction_boundary"] or report["calibration_usable"] < 2
+            or prep["geometry"] != "six_original_pixel_points"
+            or prep["model_sha256"] != sha256(settings["landmarker"])
+            or any(prep[key] != settings[key] for key in ("driver_roi", "quality"))):
+        raise ValueError("EAR fit incompatible with perception settings or calibration protocol")
+    mapping = report["ear_calibration"]
+    slope, intercept = mapping["slope"], mapping["intercept"]
+    if not (math.isfinite(slope) and slope < 0 and math.isfinite(intercept) and intercept > 0):
+        raise ValueError("EAR fit must decrease through a positive midpoint")
+    return mapping, -intercept / slope
 
 
 def measure(eye):

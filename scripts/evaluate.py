@@ -39,9 +39,19 @@ def main(argv: list[str] | None = None) -> None:
         raise ValueError("Evaluate only a frozen validation or test partition")
 
     import cv2
+    import torch
     from marvel.cognition.cnn_inference import CNN, sha256, _sigmoid
 
+    saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    if saved.get("manifest_sha256") != sha256(manifest):
+        raise ValueError("Use the same partition manifest that produced this checkpoint")
+
     partition = [r for r in read_manifest(manifest) if r["split"] == split]
+    excluded = set(saved["training_subjects"])
+    if split == "test":
+        excluded.update(saved["validation_subjects"])
+    if excluded.intersection(r["subject_id"] for r in partition):
+        raise ValueError("Evaluation subject overlaps training or model selection")
     rows = binary_rows(partition, split)
     model = CNN(checkpoint, device=device)
     labels, predictions, scores = [], [], []

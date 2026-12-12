@@ -5,6 +5,41 @@ import numpy as np
 from marvel.perception.crops import eye_box
 
 
+def draw_monitor(frame, eyes, record, bundle_id, fps):
+    """Keep the face clear and the selected alert source distinct from comparisons."""
+    image = frame.image.copy()
+    if record["face_status"] in ("valid", "invalid_eye"):
+        for eye in eyes:
+            if eye.geometry_ok:
+                for x, y in eye.points:
+                    cv2.circle(image, (round(x), round(y)), 1, (200, 255, 115), -1)
+    width = max(600, image.shape[1])
+    panel = np.full((104 + 23 * len(record["modes"]), width, 3), (35, 26, 21), np.uint8)
+
+    def line(y, text, color=(235, 228, 218), scale=.51):
+        cv2.putText(panel, text, (14, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
+
+    decision = record["decision"]
+    mode = record["alert_mode"]
+    color = (92, 112, 255) if decision["alarm_active"] else (130, 227, 145)
+    if decision["observation"] == "UNKNOWN":
+        color = (64, 193, 255)
+    line(24, f"{mode.upper()}   {decision['state']}   |   closure {decision['closure_s']:.2f} s"
+         f"   |   {record['face_status']}", color, .59)
+    mar = "?" if record["mar"] is None else f"{record['mar']:.2f}"
+    line(48, f"MAR {mar}    |    window coverage {record['rolling']['coverage']:.0%}    |    {fps:.1f} fps")
+    for i, (name, result) in enumerate(record["modes"].items()):
+        scores = {e["side"]: f"{e['value']:.3f}" for e in result["estimates"] if e["valid"]}
+        line(73 + i * 23, f"{name.upper():8}  L {scores.get('left', '?')}   R {scores.get('right', '?')}"
+             f"     {result['decision']['observation']}")
+    line(len(panel) - 12, f"MARVEL   {bundle_id or 'custom'}   |   experimental   |   Q quit", (195, 176, 146), .46)
+    canvas = np.zeros((len(image) + len(panel), width, 3), np.uint8)
+    x = (width - image.shape[1]) // 2
+    canvas[:len(image), x:x+image.shape[1]] = image
+    canvas[len(image):] = panel
+    return canvas
+
+
 def draw_preview(frame, eyes, status, fps, age, metrics=None):
     canvas = frame.image.copy()
     lines = [

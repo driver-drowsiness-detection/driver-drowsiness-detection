@@ -1,1 +1,1 @@
-"""MARVEL package scaffold. Runtime behaviour is pending."""
+"""Bounded tone and optional speech output."""

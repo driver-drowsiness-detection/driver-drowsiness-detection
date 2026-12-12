@@ -10,6 +10,8 @@ from marvel.cognition.cnn_inference import sha256
 from marvel.observability.logger import JsonLogger
 
 def replay(source, config_path, output, *, synthetic):
+    if Path(output).exists():
+        raise FileExistsError(output)
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     controller = Comparison(**config)
     counts = {mode: 0 for mode in controller.triggers}

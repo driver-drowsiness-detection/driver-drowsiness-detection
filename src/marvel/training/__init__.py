@@ -1,1 +1,1 @@
-"""MARVEL package scaffold. Runtime behaviour is pending."""
+"""Dataset preparation, model fitting and score calibration."""
