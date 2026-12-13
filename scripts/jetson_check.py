@@ -40,8 +40,9 @@ def probe():
         raise ValueError("Unexpected ONNX digest")
     net = cv2.dnn.readNetFromONNX(str(path))
     # Exercise spatial features with a deterministic ramp. No private crops needed.
-    ramp = (np.arange(2048, dtype=np.float32) % 251) / 250
-    net.setInput(ramp.reshape(1, 1, 32, 64))
+    channels = profile.get("channels", 1)
+    ramp = (np.arange(2048 * channels, dtype=np.float32) % 251) / 250
+    net.setInput(ramp.reshape(1, channels, 32, 64))
     value = float(net.forward().reshape(-1)[0])
     expected = profile["ramp_logit"]
     if not math.isclose(value, expected, rel_tol=1e-4, abs_tol=1e-4):

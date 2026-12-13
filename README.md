@@ -4,22 +4,22 @@ Start with [the Windows guide](docs/RUN_MARVEL.md). On the prepared laptop doubl
 
 The launcher compares landmark geometry (EAR), a trained eye CNN and weighted fusion on each frame. Each method has a separate timer. EAR controls the default tone. Windows speech is optional. The camera monitor saves measurements and events locally. It does not record images.
 
-**Important limitation.** The selected CNN scored 93.53% on MRL validation and 72.47% on the held out MRL test. On 16 reviewed closed webcam pairs it detected zero. EAR and fusion each detected 11. Use CNN mode for comparison only. No independent video event rate or physical Nano run has been established.
+**RGB update, 13 December 2026.** The new CNN caught 10 of 16 reviewed closed webcam pairs, up from zero. EAR caught 11 and fusion caught 12. None called any of the 98 reviewed open pairs closed. These frames come from one EAR calibration participant. Independent video event rates and physical Nano behavior remain unverified. Keep this model and kit local for noncommercial research.
 
-![Three histories from the same recording](docs/assets/phase1_timeline.svg)
+![Three histories from the same recording](docs/assets/rgb_camera_timeline.svg)
 
 ## Set up another PC
 
 Extract the local runtime ZIP and run `setup_marvel.cmd` with Python 3.11 x64 available. Then run `run_marvel.cmd`. The kit includes the selected ONNX graph, its metadata, the landmark model and checksum manifest. No GPU is required for the default application.
 
-A Git checkout excludes model binaries and private data. After setup, `run_marvel.cmd --ear-only` runs the landmark baseline. For the complete comparison, restore the model files named in [the versioned profile](configs/phase1.json) from the matching local kit or train, export and build a new profile using the [reproduction guide](docs/PHASE1_DECISIONS.md).
+A Git checkout excludes model binaries and private data. After setup, `run_marvel.cmd --ear-only` runs the landmark baseline. For the complete comparison, restore the model files named in [the versioned profile](configs/phase1.json) from `dist/MARVEL-RGB.zip` or train, export and build a new profile using the [reproduction guide](docs/RGB_GENERALIZATION.md).
 
 ## Read in this order
 
 1. [Launch, adjust the camera, calibrate and troubleshoot](docs/RUN_MARVEL.md)
 2. [Learn the pipeline with a timeline and code walkthrough](docs/learn/phase1.md)
-3. [Decision record, limitations and reproduction commands](docs/PHASE1_DECISIONS.md)
-4. [Measurements, model hashes and evaluation results](docs/evidence/phase1.json)
+3. [RGB decision record and reproduction commands](docs/RGB_GENERALIZATION.md) and [training walkthrough](docs/learn/rgb-generalization.md)
+4. [Measurements, model hashes and evaluation results](docs/evidence/rgb_transfer.json)
 5. [Original Jetson Nano transfer and acceptance procedure](docs/JETSON_SWITCH.md)
 6. [Phase 1 proposal and acceptance criteria](docs/PHASE_1_SYSTEM_DESIGN.md)
 
@@ -28,6 +28,7 @@ A Git checkout excludes model binaries and private data. After setup, `run_marve
 These are dated experiments and component guides. Use the launcher above for the current application.
 
 * [Camera collection and review](docs/CAMERA_EVALUATION_COLLECTION.md)
+* [Original MRL profile and decisions](docs/PHASE1_DECISIONS.md)
 * [Dataset inspection](docs/DATASET_ACCESS_AND_INSPECTION.md)
 * [MRL training and known transfer failures](docs/MRL_LOCAL_CONTINUATION_2026_11_09.md)
 * [RT BENE pilot](docs/RT_BENE_PUBLIC_DATA_EXPERIMENT_2026_11_10.md)

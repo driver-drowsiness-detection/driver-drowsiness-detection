@@ -36,7 +36,9 @@ python3 scripts/jetson_check.py tone
 | CNN | Hash matches and the ramp logit passes absolute and relative tolerance 0.0001 | Verify the archive and OpenCV DNN support for this graph. Keep the original graph as reference |
 | Tone | A short tone is actually audible from the intended speaker | Select the intended ALSA default output. Check the speaker and mixer. The adapter uses [aplay](https://manpages.ubuntu.com/manpages/jammy/en/man1/aplay.1.html) |
 
-The inference probe sends a synthetic tensor of shape 1 × 1 × 32 × 64 through the actual ONNX network. It does not test landmarks, crop preprocessing or NoIR accuracy. The tone test uses the same audio function as the runtime.
+The RGB kit uses profile `phase1.c08667da`. The inference probe sends a synthetic tensor of shape 1 × 3 × 32 × 64 through the actual ONNX network. Expect a logit near 5.34667349. This bypasses landmarks and preprocessing. The tone test uses the same audio function as the runtime.
+
+Preserve the camera's BGR output. The runtime converts each eye to RGB, resizes it to 64 by 32 and standardizes the channels individually. Do this exactly once. On a replacement inference backend keep float32 channels first. Read the preprocessing contract from `models/exports/rgb_v1.onnx.json`. A NoIR sensor under infrared light is a new image domain. Test it separately in daylight and with the intended illumination. Record disagreement and unknown counts before considering any model or threshold change. See [RGB transfer evidence](RGB_GENERALIZATION.md).
 
 ## 3. Establish a compatible interpreter
 

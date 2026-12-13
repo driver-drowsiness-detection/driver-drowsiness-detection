@@ -2,7 +2,7 @@
 
 The monitor answers three different questions. It estimates each eye, decides whether both eyes agree, then checks how long the agreement lasts. A perfect classifier on individual images could still trigger too often if the clock or recovery logic were wrong.
 
-![Recorded decision timeline](../assets/phase1_timeline.svg)
+![Recorded decision timeline](../assets/rgb_camera_timeline.svg)
 
 The chart shows actual decisions from a recorded calibration session. Gray sections are unknown observations. Orange sections show bilateral closure. The red line marks a confirmed event. Nothing on this chart supplies the true eye labels.
 
@@ -12,7 +12,7 @@ The chart shows actual decisions from a recorded calibration session. Gray secti
 flowchart TD
     A[Camera or timed recording] --> B[Find exactly one face and check both eyes]
     B --> C[EAR from six landmarks]
-    B --> D[CNN from a grayscale crop]
+    B --> D[CNN from a normalized RGB crop]
     C --> E[Map EAR to a closure score]
     D --> F[Weighted fusion]
     E --> F
@@ -34,7 +34,7 @@ flowchart TD
 | 1. Bind the inputs | A digest identifies the exact bytes used. A mismatched model can invalidate a comparison. | `scripts/monitor.py` lines 17 to 30 checks the asset hashes before starting capture. |
 | 2. Preserve time | Media time is when the observation occurred. Processing time is how long the computer took. | `src/marvel/perception/recording.py` line 8 streams one PNG at a time. A 130 ms recorded gap stays 130 ms even on a faster computer. |
 | 3. Measure | Eye aspect ratio divides average eyelid separation by eye width. Pixel coordinates avoid distorting this ratio. | `src/marvel/perception/detection.py` line 68 locates the eyes. `src/marvel/cognition/ear_classifier.py` line 29 measures them. A hypothetical 6 pixel average gap over 30 pixels yields 0.20. |
-| 4. Learn | A convolutional neural network learns image features from examples labelled open or closed. The output logit is a signed score. | `scripts/train_cnn.py` lines 25 to 79 audits the split, loads batches, runs forward and backward passes and saves the lowest validation loss. `src/marvel/cognition/cnn_architecture.py` line 18 produces one logit per eye. |
+| 4. Learn | A convolutional neural network learns image features from examples labelled open or closed. The output logit is a signed score. | `scripts/train_rgb.py` line 74 trains on balanced batches and saves the model with the lowest validation loss. `src/marvel/cognition/cnn_architecture.py` line 41 produces one logit per eye. See [the RGB walkthrough](rgb-generalization.md). |
 | 5. Combine | A decreasing logistic curve converts EAR into a closure score. Matching the sample, time, track and side prevents mixing different eyes. | `src/marvel/cognition/camera_pipeline.py` line 54 checks identity. In a hypothetical example, 0.75 × 0.8 plus 0.25 × 0.4 gives 0.7. A missing input yields UNKNOWN. |
 | 6. Confirm | A timer requires continuous sampled evidence. An episode identifies the interval between an alarm and recovery. | `src/marvel/cognition/trigger.py` lines 69 to 125 update the timer. Line 111 checks that no episode is already active. |
 | 7. Act | A worker handles sound in the background so frame processing can continue. | `src/marvel/actuation/audio.py` lines 15 to 51 select the player and bound submissions. Repeated events cannot build up a sound queue. |

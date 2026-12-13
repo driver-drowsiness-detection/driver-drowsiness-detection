@@ -1,5 +1,7 @@
 # Phase 1 decisions and reproducible checks
 
+Historical MRL run. These numbers and the all CEW command apply to the original profile preserved in `configs/phase1-mrl.json`. Use the [RGB record](RGB_GENERALIZATION.md) for the active launcher, split restrictions and current kit.
+
 12 December 2026. Work began on `runtime-integration` from `0b2e0bd`. Scope follows the Phase 1 design in this repository. The desktop application is a stationary research demonstration. The original Jetson Nano remains a separate deployment target.
 
 ## Decision record

@@ -17,3 +17,26 @@ class EyeCNN(nn.Module):
 
     def forward(self, x):
         return self.head(self.features(x).flatten(1)).squeeze(1)
+
+
+class RGBEyeCNN(nn.Module):
+    """Keep a spatial grid so the head can distinguish eyelids from eyebrows."""
+
+    def __init__(self):
+        super().__init__()
+        layers = []
+        channels = 3
+        for width in (16, 32, 48):
+            layers.extend([
+                nn.Conv2d(channels, width, 3, padding=1, bias=False),
+                nn.BatchNorm2d(width), nn.ReLU(),
+                nn.Conv2d(width, width, 3, padding=1, bias=False),
+                nn.BatchNorm2d(width), nn.ReLU(), nn.MaxPool2d(2),
+            ])
+            channels = width
+        self.features = nn.Sequential(*layers)
+        self.head = nn.Sequential(nn.AvgPool2d(2), nn.Flatten(), nn.Dropout(.3),
+                                  nn.Linear(48 * 2 * 4, 1))
+
+    def forward(self, x):
+        return self.head(self.features(x)).squeeze(1)

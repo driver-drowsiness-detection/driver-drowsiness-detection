@@ -1,6 +1,6 @@
 """Compare PyTorch and OpenCV ONNX logits on stratified validation eye crops.
 
-Usage: python scripts/check_onnx.py MANIFEST.csv CHECKPOINT.pt MODEL.onnx REPORT.json
+Usage: python scripts/check_onnx.py MANIFEST_OR_RGB_CACHE CHECKPOINT.pt MODEL.onnx REPORT.json
 Test subjects are never scored by this script.
 """
 
@@ -35,28 +35,50 @@ def select_validation_rows(rows, maximum=100):
     return selected
 
 
+def rgb_validation(folder):
+    """Sample both classes in each source. Reuse the same cached RGB bytes as training."""
+    import numpy as np
+    from prepare_rgb import SUBJECTS
+
+    meta = json.loads((folder / "manifest.json").read_text())
+    rng = np.random.default_rng(7)
+    for source in ["cew"] + [f"s{s:03d}" for s in SUBJECTS["validation"]]:
+        path = folder / f"validation_{source}.npz"
+        if sha256(path) != meta["sha256"][path.name]:
+            raise ValueError("Validation cache mismatch")
+        with np.load(path, allow_pickle=False) as cache:
+            crops = cache["rgb"].reshape(-1, 32, 64, 3)
+            labels = cache["labels"].repeat(2)
+            for label in (0, 1):
+                indices = np.flatnonzero(labels == label)
+                for index in rng.choice(indices, size=50, replace=False):
+                    yield dict(subject_id=source, label=str(label),
+                               bgr=crops[index, :, :, ::-1].copy())
+
+
 def main():
     if len(sys.argv) != 5:
-        raise SystemExit("Usage: check_onnx.py MANIFEST.csv CHECKPOINT.pt MODEL.onnx REPORT.json")
+        raise SystemExit("Usage: check_onnx.py MANIFEST_OR_RGB_CACHE CHECKPOINT.pt MODEL.onnx REPORT.json")
     manifest, checkpoint, onnx_path, report = map(Path, sys.argv[1:])
     if report.exists():
         raise FileExistsError(report)
 
     import cv2
     import torch
-    metadata = json.loads(Path(str(onnx_path) + ".json").read_text(encoding="utf-8"))
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    if saved.get("manifest_sha256") != sha256(manifest):
+    rgb = manifest.is_dir()
+    digest = sha256(manifest / "manifest.json" if rgb else manifest)
+    if saved.get("public_cache_sha256" if rgb else "manifest_sha256") != digest:
         raise ValueError("Checkpoint and manifest do not match")
     reference = CNN(checkpoint, device="cpu")
     exported = OpenCVCNN(onnx_path, sha256(checkpoint))
-    selected = select_validation_rows(read_manifest(manifest))
+    selected = list(rgb_validation(manifest)) if rgb else select_validation_rows(read_manifest(manifest))
     if not selected:
         raise ValueError("No validation crops")
     errors, decision_disagreements, tolerance_failures = [], 0, 0
     counts = defaultdict(int)
     for row in selected:
-        crop = cv2.imread(row["crop_path"])
+        crop = row["bgr"] if rgb else cv2.imread(row["crop_path"])
         if crop is None:
             raise ValueError("Unreadable validation crop: " + row["crop_path"])
         expected, actual = reference.logit(crop), exported.logit(crop)
@@ -68,7 +90,7 @@ def main():
         counts[(row["subject_id"], row["label"])] += 1
     result = {
         "status": "laptop_parity_only_not_jetson_validation",
-        "manifest_sha256": sha256(manifest),
+        "manifest_sha256": digest,
         "checkpoint_sha256": sha256(checkpoint),
         "onnx_sha256": sha256(onnx_path),
         "sample_count": len(selected), "selection_seed": 7,

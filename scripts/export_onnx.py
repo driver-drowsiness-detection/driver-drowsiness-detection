@@ -23,14 +23,14 @@ def main():
     import onnx
     import torch
     from marvel.cognition.cnn_inference import CNN, sha256
-    from marvel.training.transforms import PREPROCESS
-
-    model = CNN(source, device="cpu").model
+    classifier = CNN(source, device="cpu")
+    model = classifier.model
+    preprocess = classifier.preprocess
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
         # Legacy opset 11 is an explicit OpenCV/older-target candidate.
         # Actual Jetson parser support still requires board validation.
-        torch.onnx.export(model, torch.zeros((1, 1, 32, 64)), str(target),
+        torch.onnx.export(model, torch.zeros((1, preprocess["channels"], 32, 64)), str(target),
                           input_names=["eye"], output_names=["logit"],
                           opset_version=11, dynamo=False)
         graph = onnx.load(str(target))
@@ -41,7 +41,7 @@ def main():
         metadata = {
             "schema": 1, "status": "development_export_unvalidated_on_jetson",
             "checkpoint_sha256": sha256(source), "onnx_sha256": sha256(target),
-            "preprocess": PREPROCESS, "opset": opset,
+            "preprocess": preprocess, "opset": opset,
             "torch_version": torch.__version__, "onnx_version": onnx.__version__,
         }
         metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")

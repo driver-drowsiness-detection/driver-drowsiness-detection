@@ -4,6 +4,8 @@ Use this research prototype at a stationary desk. It reports visible eye closure
 
 ## Start here
 
+Use `MARVEL-RGB.zip` for local research. Check the startup line for `phase1.c08667da`. The earlier Phase 1 archive has the grayscale model. Keep each kit in its own directory.
+
 On the development laptop, double click `run_marvel.cmd`. On another Windows PC, extract the whole transfer ZIP to a writable directory. Install Python 3.11 x64 with the Windows launcher, run `setup_marvel.cmd` once with internet access, then `run_marvel.cmd`. Keep the models and their metadata together. Training and a GPU are optional for inference.
 
 The camera starts immediately. Focus the preview and press Q or Escape to exit. The default is a tone for EAR alerts, with all three modes visible. Look at the camera in even light. A normal blink should clear before the timer expires. Test only while seated away from a vehicle.
@@ -46,7 +48,7 @@ if (!(Test-Path $py)) { $py = '.\.venv-perception\Scripts\python.exe' }
 & $py scripts/timeline.py reports/local/check01.jsonl reports/local/check01.svg
 ```
 
-Choose new output names for each run. Open the SVG in a browser. Hover over a bar for timestamps. The red marks represent closure events. [Example timeline](assets/phase1_timeline.svg).
+Choose new output names for each run. Open the SVG in a browser. Hover over a bar for timestamps. The red marks represent closure events. [Example timeline](assets/rgb_camera_timeline.svg).
 
 ## Change the camera or fit
 
@@ -80,4 +82,4 @@ On the development laptop use `.\run_marvel.cmd --voice llm`. The worker can tak
 | Video time error | Use media with strictly increasing timestamps or replay the native recorder CSV |
 | Setup conflicts | Use a separate extracted folder. Never mix multiple OpenCV wheels in one environment |
 
-See [Jetson switch](JETSON_SWITCH.md), [decisions](PHASE1_DECISIONS.md), [learning guide](learn/phase1.md) and [aggregate measurements](evidence/phase1.json).
+See [Jetson switch](JETSON_SWITCH.md), [decisions](RGB_GENERALIZATION.md), [learning guide](learn/rgb-generalization.md) and [aggregate measurements](evidence/rgb_transfer.json).

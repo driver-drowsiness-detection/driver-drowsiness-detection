@@ -47,7 +47,7 @@ def compare(samples):
             for name, pairs in results.items()}
 
 
-def cew_samples(folder, bundle):
+def cew_samples(folder, bundle, split=None):
     import cv2
     from inspect_cew_release import inspect_release
 
@@ -59,6 +59,9 @@ def cew_samples(folder, bundle):
     pipeline = CameraCognition(policy=policy, run_id="cew", model=cnn,
                                cnn_threshold=bundle["cnn_threshold"], comparison=comparison)
     rows, _ = inspect_release(folder)
+    if split:
+        from prepare_rgb import cew_split
+        rows = [row for row in rows if cew_split(row) == split]
     detector = Detector(config["landmarker"], config["driver_roi"], config["quality"])
     try:
         for i, row in enumerate(rows):
@@ -78,6 +81,8 @@ def reviewed_samples(manifest, log, recording):
     # Match on path, time and side. Never fill blanks with recorder prompts.
     groups = defaultdict(dict)
     for row in read_manifest(manifest):
+        if row["label_source"] != "human" or row.get("annotation_status") != "reviewed":
+            raise ValueError("Reviewed human labels required")
         if row["eye_side"] not in ("left", "right"):
             raise ValueError("Reviewed left and right labels required")
         key = (row["frame_path"], float(row["timestamp_s"]))
@@ -119,13 +124,19 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--cew", type=Path)
     source.add_argument("--reviewed", type=Path, nargs=3, metavar=("PREPARED", "LOG", "FRAMES"))
+    parser.add_argument("--split", choices=("validation", "test"), help="CEW source groups")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.cew:
         bundle = verified_profile("configs/runtime.yaml")
-        samples = cew_samples(args.cew, bundle)
-        meta = dict(source="CEW face classes, unresolved identity overlap", bundle=bundle["id"])
+        if bundle.get("channels") == 3 and not args.split:
+            parser.error("RGB training used CEW. Choose --split validation or --split test")
+        samples = cew_samples(args.cew, bundle, args.split)
+        meta = dict(source="CEW face classes, unresolved identity overlap",
+                    split=args.split or "all", bundle=bundle["id"])
     else:
+        if args.split:
+            parser.error("--split only applies to CEW")
         samples = reviewed_samples(*args.reviewed)
         meta = dict(source="reviewed matching bilateral labels", log_sha256=sha256(args.reviewed[1]),
                     manifest_sha256=sha256(args.reviewed[0]))

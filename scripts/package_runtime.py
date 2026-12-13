@@ -18,6 +18,8 @@ def write_kit(destination):
         "scripts/jetson_camera_probe.py", "scripts/jetson_check.py",
         "docs/RUN_MARVEL.md", "docs/JETSON_SWITCH.md",
         "docs/learn/phase1.md", "docs/PHASE1_DECISIONS.md",
+        "docs/learn/rgb-generalization.md", "docs/RGB_GENERALIZATION.md",
+        "docs/evidence/rgb_transfer.json", "docs/assets/rgb_camera_timeline.svg",
         "docs/evidence/phase1.json", "docs/assets/phase1_timeline.svg"
     }
     names.update(profile["files"])

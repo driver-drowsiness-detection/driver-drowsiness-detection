@@ -25,25 +25,26 @@ def _sigmoid(value: float) -> float:
 class CNN:
     def __init__(self, checkpoint: str | Path, temperature: float = 1.0, device: str = "cpu"):
         import torch
-        from .cnn_architecture import EyeCNN
-        from marvel.training.transforms import PREPROCESS
+        from .cnn_architecture import EyeCNN, RGBEyeCNN
+        from marvel.training.transforms import PREPROCESS, RGB_PREPROCESS
 
         if not math.isfinite(temperature) or temperature <= 0:
             raise ValueError("Temperature must be finite and positive")
         saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
         if saved.get("class_map") != {"open": 0, "closed": 1}:
             raise ValueError("Checkpoint class mapping does not match the runtime contract")
-        if saved.get("preprocess") != PREPROCESS:
+        self.preprocess = saved.get("preprocess")
+        if self.preprocess not in (PREPROCESS, RGB_PREPROCESS):
             raise ValueError("Checkpoint preprocessing does not match the runtime contract")
         self.torch, self.device, self.temperature = torch, device, temperature
-        self.model = EyeCNN().to(device)
+        self.model = (RGBEyeCNN() if self.preprocess == RGB_PREPROCESS else EyeCNN()).to(device)
         self.model.load_state_dict(saved["state_dict"], strict=True)
         self.model.eval()
 
     def logit(self, crop) -> float:
         from marvel.training.transforms import array_from_bgr
 
-        x = self.torch.from_numpy(array_from_bgr(crop)).unsqueeze(0).to(self.device)
+        x = self.torch.from_numpy(array_from_bgr(crop, self.preprocess)).unsqueeze(0).to(self.device)
         with self.torch.inference_mode():
             return float(self.model(x).item())
 
@@ -52,9 +53,9 @@ class CNN:
         if not eye.crop_ok:
             reason = "crop_quality"
         else:
-            from marvel.training.transforms import array_from_bgr
+            from marvel.training.transforms import validate_crop
             try:
-                array_from_bgr(eye.crop)
+                validate_crop(eye.crop)
             except (ValueError, TypeError):
                 reason = "crop_format"
             else:
@@ -86,7 +87,7 @@ class OpenCVCNN(CNN):
 
     def __init__(self, onnx_path: str | Path, checkpoint_hash: str, temperature: float = 1.0):
         import cv2
-        from marvel.training.transforms import PREPROCESS
+        from marvel.training.transforms import PREPROCESS, RGB_PREPROCESS
 
         if not math.isfinite(temperature) or temperature <= 0:
             raise ValueError("Temperature must be finite and positive")
@@ -94,13 +95,14 @@ class OpenCVCNN(CNN):
         metadata = json.loads(Path(str(onnx_path) + ".json").read_text(encoding="utf-8"))
         if (metadata.get("checkpoint_sha256") != checkpoint_hash
                 or metadata.get("onnx_sha256") != sha256(onnx_path)
-                or metadata.get("preprocess") != PREPROCESS):
+                or metadata.get("preprocess") not in (PREPROCESS, RGB_PREPROCESS)):
             raise ValueError("ONNX artifact identity mismatch")
+        self.preprocess = metadata["preprocess"]
         self.temperature = temperature
         self.net = cv2.dnn.readNetFromONNX(str(onnx_path))
 
     def logit(self, crop) -> float:
         from marvel.training.transforms import array_from_bgr
 
-        self.net.setInput(array_from_bgr(crop)[None, ...])
+        self.net.setInput(array_from_bgr(crop, self.preprocess)[None, ...])
         return float(self.net.forward().reshape(-1)[0])

@@ -19,15 +19,16 @@ def build(onnx, parity, comparison):
             or report["sample_count"] < 1 or report["split"] != "validation"):
         raise ValueError("Matching successful validation parity report required")
     model = OpenCVCNN(onnx, report["checkpoint_sha256"])
-    ramp = (np.arange(2048, dtype=np.float32) % 251) / 250
-    model.net.setInput(ramp.reshape(1, 1, 32, 64))
+    channels = model.preprocess["channels"]
+    ramp = (np.arange(2048 * channels, dtype=np.float32) % 251) / 250
+    model.net.setInput(ramp.reshape(1, channels, 32, 64))
     reference = float(model.net.forward().reshape(-1)[0])
 
     def relative(path):
         return path.resolve().relative_to(ROOT).as_posix()
 
     paths = [onnx, Path(str(onnx) + ".json"), comparison]
-    return dict(id="phase1." + sha256(onnx)[:8], landmark_sha256=MODEL_SHA256,
+    return dict(id="phase1." + sha256(onnx)[:8], landmark_sha256=MODEL_SHA256, channels=channels,
                 onnx=relative(onnx), checkpoint_sha256=report["checkpoint_sha256"],
                 ramp_logit=reference, comparison=relative(comparison),
                 files={relative(path): sha256(path) for path in paths},
