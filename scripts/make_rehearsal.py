@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from marvel.cognition.cnn_inference import sha256
+from marvel.perception.recording import frame_index, image_digest
 from marvel.training.dataset import read_manifest
 
 
@@ -39,6 +40,7 @@ def build(manifest, folder):
             image = closed if 10 <= i < 12 or 25 <= i < 50 else opened
             writer.writerow([i, i / 10, os.path.relpath(image[1], folder), "1"])
     labels = dict(kind="scripted_still_frames", synthetic=True, source_sha256=sha256(manifest_path),
+                  images_sha256=image_digest(frame_index(manifest_path, synthetic=True)),
                   intervals=[dict(start=0, end=2.5, label="negative"),
                              dict(start=2.5, end=5, label="closure_event"),
                              dict(start=5, end=6, label="negative")])

@@ -112,8 +112,10 @@ def main(argv=None, *, bundle_id=None):
     if not Path(settings["landmarker"]).is_file():
         raise FileNotFoundError(settings["landmarker"])
     import cv2
-    capture = detector = audio = speech = None
+    capture = detector = audio = speech = recording = None
     count, heartbeat_index = 0, 0
+    media_exhausted = False
+    images = hashlib.sha256() if args.frames else None
     source_kind = "camera" if args.camera else "video" if args.video else "frames" if args.frames else "image"
     try:
         with JsonLogger(args.output) as log:
@@ -147,7 +149,8 @@ def main(argv=None, *, bundle_id=None):
                 capture = LiveCapture(settings["capture"])
             elif args.frames:
                 from marvel.perception.recording import recorded_frames
-                recording = recorded_frames(args.frames, args.passes, args.paced, synthetic=args.synthetic_source)
+                recording = recorded_frames(args.frames, args.passes, args.paced,
+                                            synthetic=args.synthetic_source, digest=images)
             elif args.video:
                 capture = cv2.VideoCapture(str(args.video))
                 if not capture.isOpened():
@@ -201,6 +204,7 @@ def main(argv=None, *, bundle_id=None):
                     if args.frames:
                         item = next(recording, None)
                         if item is None:
+                            media_exhausted = True
                             break
                         t, image, cycle, index = item
                         if cycle and index == 0:
@@ -208,6 +212,7 @@ def main(argv=None, *, bundle_id=None):
                     elif args.video:
                         ok, image = capture.read()
                         if not ok:
+                            media_exhausted = True
                             break
                         t = capture.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
                     else:
@@ -257,12 +262,16 @@ def main(argv=None, *, bundle_id=None):
                 for item in speech.poll(None):
                     log.write(dict(schema=1, type="voice", run_id=run_id, **item))
             log.write(dict(schema=1, type="run_end", run_id=run_id, frames=count,
+                           media_exhausted=media_exhausted if args.frames or args.video else None,
+                           images_sha256=images.hexdigest() if images is not None else None,
                            loop_seconds=perf_counter() - loop_started,
                            active_episodes=cognition.active_episodes(),
                            active_episode=cognition.trigger.episode_id,
                            disposition="unresolved_at_end" if cognition.trigger.episode_id else "no_active_alarm"))
     finally:
         try:
+            if recording is not None:
+                recording.close()
             if capture is not None:
                 capture.close() if args.camera else capture.release()
         finally:

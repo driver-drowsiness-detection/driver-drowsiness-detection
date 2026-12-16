@@ -47,6 +47,40 @@ def compare(samples):
             for name, pairs in results.items()}
 
 
+def validation_weights(samples, settings):
+    """Change only the CNN weight. Count every abstention against its true class."""
+    from marvel.contracts import Estimate, bilateral
+    from marvel.cognition.ear_classifier import probability
+    from marvel.cognition.fusion import combine, score_state
+
+    results = defaultdict(list)
+    for label, modes in samples:
+        ears = [probability(Estimate(**e), settings["ear_calibration"]) for e in modes["ear"]["estimates"]]
+        cnns = [Estimate(**e) for e in modes["cnn"]["estimates"]]
+        if (len(ears) != 2 or len(cnns) != 2 or {e.side for e in ears} != {"left", "right"}
+                or [e.side for e in ears] != [e.side for e in cnns]):
+            raise ValueError("Two aligned eyes required, including invalid estimates")
+        for alpha in (0, .25, .5, .75, 1):
+            states = [score_state(combine(e, c, alpha=alpha), settings["fusion_threshold"])
+                      if e.valid and c.valid else "UNKNOWN" for e, c in zip(ears, cnns)]
+            results[alpha].append((label, bilateral(*states)))
+    grid = []
+    for alpha, pairs in results.items():
+        counts = summarize(pairs)
+        closed = counts["tp"] + counts["fn"] + counts["unknown_closed"]
+        opened = counts["total"] - closed
+        if not closed or not opened:
+            raise ValueError("Both source classes required")
+        balanced = .5 * (counts["tp"] / closed + counts["tn"] / opened)
+        grid.append(dict(alpha=alpha, balanced_correct=balanced, **counts))
+    if not grid:
+        raise ValueError("No validation pairs")
+    return dict(grid=grid, threshold=settings["fusion_threshold"], deployed_alpha=settings["alpha"],
+                objective="highest mean of correct fractions across both classes, unknown counts as incorrect",
+                candidate=max(grid, key=lambda row: row["balanced_correct"])["alpha"],
+                runtime_settings_adopted=False, event_accuracy_evaluated=False)
+
+
 def cew_samples(folder, bundle, split=None):
     import cv2
     from inspect_cew_release import inspect_release
@@ -115,8 +149,12 @@ def reviewed_samples(manifest, log, recording):
                 if row["t"] != t:
                     raise ValueError("Mismatched frame time")
                 yield label, row["modes"]
-        if labels or not end:
+        if labels or not end or end.get("media_exhausted") is False:
             raise ValueError("Incomplete reviewed replay")
+        if "images_sha256" in end:
+            from marvel.perception.recording import frame_index, image_digest
+            if end["images_sha256"] != image_digest(frame_index(recording)):
+                raise ValueError("Recording images differ from the replay")
 
 
 def main():
@@ -125,8 +163,11 @@ def main():
     source.add_argument("--cew", type=Path)
     source.add_argument("--reviewed", type=Path, nargs=3, metavar=("PREPARED", "LOG", "FRAMES"))
     parser.add_argument("--split", choices=("validation", "test"), help="CEW source groups")
+    parser.add_argument("--weights", action="store_true", help="Compare fusion weights on CEW validation only")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
+    if args.weights and (not args.cew or args.split != "validation"):
+        parser.error("A weight comparison requires CEW validation only")
     if args.cew:
         bundle = verified_profile("configs/runtime.yaml")
         if bundle.get("channels") == 3 and not args.split:
@@ -140,6 +181,10 @@ def main():
         samples = reviewed_samples(*args.reviewed)
         meta = dict(source="reviewed matching bilateral labels", log_sha256=sha256(args.reviewed[1]),
                     manifest_sha256=sha256(args.reviewed[0]))
+    if args.weights:
+        samples = list(samples)
+        settings = json.loads((ROOT / bundle["comparison"]).read_text(encoding="utf-8"))
+        meta["weights"] = validation_weights(samples, settings)
     result = dict(**meta, modes=compare(samples))
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

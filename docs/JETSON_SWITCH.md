@@ -76,6 +76,14 @@ CFG=configs/local-nano.yaml
 
 The combined run computes all three histories and routes only EAR events to sound. For stationary routing tests repeat with `--mode cnn` and `--mode fusion` and different filenames. For a window remove `--headless`. Keep Windows voice off. Capture resource usage in another terminal with `tegrastats --interval 1000` if available. Check the board’s cooling setup before a sustained run.
 
+Use `"$PY" scripts/check_marvel.py` with the full interpreter for the silent model and timer probes. For a decision comparison, use the same private, authorized source and identical prediction settings on both computers. Preserve the two logs locally. Run the following on one machine with both logs available.
+
+```bash
+"$PY" scripts/compare_replays.py reports/local/laptop.jsonl reports/local/video.jsonl reports/local/parity.json
+```
+
+This checks source identity, timing, configuration, bilateral observations, controller states, active alarms and event kinds across all three modes. A mismatch returns a failing exit code. Inspect the first differing frame in the JSON. Log paths, selected sound source and playback speed may differ. Compare raw eye scores separately. A matching replay says nothing about actual NoIR footage, capture latency or speaker output.
+
 ## 5. Record the outcome
 
 | Item | Record on the board |

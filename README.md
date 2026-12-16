@@ -1,6 +1,8 @@
 # MARVEL eye closure monitor
 
-Start with [the Windows guide](docs/RUN_MARVEL.md). On the prepared laptop double click `run_marvel.cmd`. Press Q or Escape to exit. Use this prototype for stationary experiments only.
+**Windows research demo, 16 December 2026.** On the prepared laptop double click `check_marvel.cmd` for a silent offline check. Double click `run_marvel.cmd` for the live preview. Press Q or Escape to exit and open the report. Use this prototype for stationary experiments only.
+
+Start with [the Windows guide](docs/RUN_MARVEL.md) and [the acceptance record](docs/ACCEPTANCE.md). The current local kit is `dist/MARVEL-Desktop.zip`. It includes the frozen RGB model, offline check, recorder, interval reviewer, scoring and replay comparison. The separate language model and private media stay on the development machine.
 
 The launcher compares landmark geometry (EAR), a trained eye CNN and weighted fusion on each frame. Each method has a separate timer. EAR controls the default tone. Windows speech is optional. The camera monitor saves measurements and events locally. It does not record images.
 
@@ -12,7 +14,7 @@ The launcher compares landmark geometry (EAR), a trained eye CNN and weighted fu
 
 Extract the local runtime ZIP and run `setup_marvel.cmd` with Python 3.11 x64 available. Then run `run_marvel.cmd`. The kit includes the selected ONNX graph, its metadata, the landmark model and checksum manifest. No GPU is required for the default application.
 
-A Git checkout excludes model binaries and private data. After setup, `run_marvel.cmd --ear-only` runs the landmark baseline. For the complete comparison, restore the model files named in [the versioned profile](configs/phase1.json) from `dist/MARVEL-RGB.zip` or train, export and build a new profile using the [reproduction guide](docs/RGB_GENERALIZATION.md).
+A Git checkout excludes model binaries and private data. After setup, `run_marvel.cmd --ear-only` runs the landmark baseline. For the complete comparison, restore the model files named in [the versioned profile](configs/phase1.json) from the local kit or train, export and build a new profile using the [reproduction guide](docs/RGB_GENERALIZATION.md).
 
 ## Read in this order
 
@@ -22,6 +24,9 @@ A Git checkout excludes model binaries and private data. After setup, `run_marve
 4. [Measurements, model hashes and evaluation results](docs/evidence/rgb_transfer.json)
 5. [Original Jetson Nano transfer and acceptance procedure](docs/JETSON_SWITCH.md)
 6. [Phase 1 proposal and acceptance criteria](docs/PHASE_1_SYSTEM_DESIGN.md)
+7. [Independent interval review and scoring](docs/learn/event-review.md)
+8. [Offline check, reports and replay timing](docs/learn/session-report.md)
+9. [How the five fusion weights compared](docs/learn/fusion-validation.md)
 
 ## Earlier engineering records
 

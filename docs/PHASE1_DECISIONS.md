@@ -93,6 +93,8 @@ CEW attribution follows F. Song, X. Tan, X. Liu and S. Chen, Eyes Closeness Dete
 
 ## Independent event evaluation protocol
 
+**Current recorder workflow.** Follow [the interval review guide](learn/event-review.md). Current recording logs bind both the CSV and the ordered image bytes. Export a fresh review with the current tool for current runs. The CSV only protocol below describes historical logs. For a single video file the file digest still identifies its bytes.
+
 Use a completed single recording or video run and a separate JSON file from a reviewer who did not see predictions. Bind `source_sha256` to the log’s `recording_sha256` or `video_sha256`. The recorder digest identifies the CSV, so preserve the original PNGs as well. Supply `synthetic` as a boolean, `kind` as the label provenance and `intervals` as a chronological array of objects with `start`, `end` in seconds and `label`. Labels are `negative`, `closure_event` or `unscorable`. Cover every timestamp from the first through the last. Start is inclusive, end exclusive except for the last endpoint. Mark uncertain boundaries unscorable. Score with `python scripts/evaluate_events.py run.jsonl labels.json report.json`.
 
 The first alert inside each closure interval counts once. Further alerts are duplicates. A negative interval alert is false. Unknown predictions remain in the missed event denominator. Observed negative hours include only adjacent known samples on one track within the allowed gap. Delay uses source time. The report lists processing time of the alert frame separately. A replay cannot measure exposure to audible output latency.

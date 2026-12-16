@@ -69,6 +69,36 @@ def test_comparison_rejects_unreviewed_labels(monkeypatch):
         next(compare_faces.reviewed_samples(None, None, None))
 
 
+def test_weight_study_rejects_test_set(monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import compare_faces
+    monkeypatch.setattr("sys.argv", ["compare_faces.py", "--cew", "faces", "--weights",
+                                    "--split", "test", "report.json"])
+    with pytest.raises(SystemExit):
+        compare_faces.main()
+    assert "CEW validation only" in capsys.readouterr().err
+
+
+def test_weight_study_counts_abstentions_at_both_endpoints(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from compare_faces import validation_weights
+
+    def sample(label, ear, cnn):
+        return label, {method: dict(estimates=[
+            dict(sample_id="one", t=0, side=side, method=method, value=value, valid=value is not None,
+                 track="track") for side in ("left", "right")])
+            for method, value in (("ear", ear), ("cnn", cnn))}
+    settings = dict(ear_calibration=dict(slope=-40, intercept=10), fusion_threshold=.5, alpha=.25)
+    result = validation_weights([sample("OPEN", .1, 0), sample("CLOSED", .1, 1),
+                                 sample("CLOSED", None, 1)], settings)
+    rows = result["grid"]
+    assert [r["alpha"] for r in rows] == [0, .25, .5, .75, 1]
+    assert all(r["unknown_closed"] == 1 for r in rows)
+    assert rows[0]["balanced_correct"] == .25
+    assert rows[-1]["balanced_correct"] == .75
+    assert result["runtime_settings_adopted"] is False
+
+
 def test_rank_diagnostics_and_pair_abstentions(monkeypatch):
     pytest.importorskip("torch")
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))

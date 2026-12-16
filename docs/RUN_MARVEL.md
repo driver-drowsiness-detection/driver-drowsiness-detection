@@ -4,11 +4,15 @@ Use this research prototype at a stationary desk. It reports visible eye closure
 
 ## Start here
 
-Use `MARVEL-RGB.zip` for local research. Check the startup line for `phase1.c08667da`. The earlier Phase 1 archive has the grayscale model. Keep each kit in its own directory.
+Use `MARVEL-Desktop.zip` for local research. Check the startup line for `phase1.c08667da`. This release keeps the RGB weights and adds reporting, review and integrity checks. Keep each kit in its own directory.
 
 On the development laptop, double click `run_marvel.cmd`. On another Windows PC, extract the whole transfer ZIP to a writable directory. Install Python 3.11 x64 with the Windows launcher, run `setup_marvel.cmd` once with internet access, then `run_marvel.cmd`. Keep the models and their metadata together. Training and a GPU are optional for inference.
 
-The camera starts immediately. Focus the preview and press Q or Escape to exit. The default is a tone for EAR alerts, with all three modes visible. Look at the camera in even light. A normal blink should clear before the timer expires. Test only while seated away from a vehicle.
+Double click `check_marvel.cmd` first. It runs without a webcam or sound and opens a local report. It checks the model files, a blank input, the CNN response to a known numeric input and three timers using scripted scores. An extracted kit also checks its file manifest. Run this check on an unchanged copy. Use a separate local configuration file for any changes.
+
+The live launcher starts the camera immediately. Focus the preview and press Q or Escape to exit. The default is a tone for EAR alerts, with all three modes visible. Look at the camera in even light. A normal blink should clear before the timer expires. Test only while seated away from a vehicle.
+
+Double clicking the live launcher opens the completed HTML report in the default browser. When passing arguments, add `--report` to save it or `--open-report` to also open it. A JSON summary and the report sit beside the raw log under `reports/local`. A silent headless replay needs no display. See [the acceptance record](ACCEPTANCE.md) for measured limits.
 
 ```powershell
 .\run_marvel.cmd
@@ -18,6 +22,7 @@ The camera starts immediately. Focus the preview and press Q or Escape to exit. 
 .\run_marvel.cmd --ear-only
 .\run_marvel.cmd --video "C:\clips\reviewed.mp4" --silent
 .\run_marvel.cmd --voice fixed
+.\run_marvel.cmd --frames "data/raw/camera/new01/frames.csv" --silent --headless --report
 ```
 
 Each command is a separate run. CNN and fusion are experiments. EAR only skips the neural eye classifier and still needs the face landmarker. The rolling coverage number starts near zero because the denominator is a full minute. Unknown eyes and gaps reduce coverage.
@@ -49,6 +54,8 @@ if (!(Test-Path $py)) { $py = '.\.venv-perception\Scripts\python.exe' }
 ```
 
 Choose new output names for each run. Open the SVG in a browser. Hover over a bar for timestamps. The red marks represent closure events. [Example timeline](assets/rgb_camera_timeline.svg).
+
+For a completed log without a report run `& $py scripts/session_report.py reports/local/check01.jsonl`. A report without labels describes decisions and timing. See [the interval review guide](learn/event-review.md) to record a new session, review it without predictions, score it and combine different sessions. The separate recorder saves identifiable images after Space. Keep all of those files private.
 
 ## Change the camera or fit
 

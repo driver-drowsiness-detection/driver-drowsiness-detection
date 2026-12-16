@@ -1,6 +1,7 @@
 """Score one completed media run against an exhaustive interval annotation."""
 import argparse
 from bisect import bisect_right
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -76,29 +77,66 @@ def evaluate(rows, intervals, max_gap, mode):
                 onset_to_alert_s=delays, alert_frame_processing_ms=processing)
 
 
+def policy_digest(header):
+    """Exclude device paths and sound routing. Preserve all settings used for predictions."""
+    config = header.get("perception_config", {})
+    model = {key: value for key, value in (header.get("cnn") or {}).items() if key != "path"}
+    fields = {key: header.get(key) for key in ("bundle_id", "landmark_sha256", "comparison_config",
+              "ear_fit_sha256", "experimental_policy", "pose_calibration")}
+    fields.update(quality=config.get("quality"), roi=config.get("driver_roi"), model=model)
+    return hashlib.sha256(json.dumps(fields, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
 def score(log, annotations):
     with log.open(encoding="utf-8") as stream:
-        header = json.loads(next(stream))
+        header = json.loads(next(stream, "{}"))
+        if header.get("type") != "run" or not header.get("run_id"):
+            raise ValueError("Missing run header")
         rows = []
         end = None
         for line in stream:
             item = json.loads(line)
-            if end or item["run_id"] != header["run_id"]:
+            if end or item["run_id"] != header["run_id"] or item["type"] == "run":
                 raise ValueError("Mixed runs")
             if item["type"] == "observation":
+                if (item.get("frame_index", len(rows)) != len(rows)
+                        or item.get("synthetic", header["synthetic"]) is not header["synthetic"]
+                        or (rows and item["modes"].keys() != rows[0]["modes"].keys())):
+                    raise ValueError("Inconsistent samples or comparison modes")
                 rows.append(item)
             elif item["type"] == "run_end":
                 end = item
-    if (header["type"] != "run" or header["source_kind"] not in ("frames", "video")
-            or not end or end["frames"] != len(rows) or not rows):
+    if (header["source_kind"] not in ("frames", "video") or header.get("passes", 1) != 1
+            or not end or end["frames"] != len(rows) or not rows or not rows[0]["modes"]
+            or end.get("media_exhausted", True) is not True):
         raise ValueError("One completed recording or video run required")
-    digest = header.get("recording_sha256") or header.get("video_sha256")
-    if not digest or annotations["source_sha256"] != digest or header["synthetic"] != annotations["synthetic"]:
+    digest = header.get("recording_sha256" if header["source_kind"] == "frames" else "video_sha256")
+    if (not digest or annotations["source_sha256"] != digest or type(header["synthetic"]) is not bool
+            or header["synthetic"] is not annotations["synthetic"]):
         raise ValueError("Annotation source or synthetic flag mismatch")
+    images = end.get("images_sha256")
+    if header["source_kind"] == "frames" and (images != annotations.get("images_sha256")
+            or ("media_exhausted" in end and not images)):
+        raise ValueError("Recording image digest mismatch. Review the exact replay images")
     gap = header["experimental_policy"]["max_gap_s"]
+    close = header["experimental_policy"]["close_s"]
+    if annotations["kind"] == "human_intervals":
+        if (not images or header["synthetic"] or annotations.get("frame_count") != len(rows)
+                or annotations.get("exported") is not True
+                or any(not str(annotations.get(key) or "").strip()
+                       for key in ("subject_id", "session_id", "reviewer_id"))
+                or annotations.get("close_s") != close or annotations.get("max_gap_s") != gap
+                or annotations.get("split") not in ("calibration", "validation", "test")
+                or annotations.get("predictions_shown") is not False):
+            raise ValueError("Review and replay evidence or timing policy mismatch")
+        from marvel.event_review import validate_intervals
+        validate_intervals(annotations["intervals"], [row["t"] for row in rows], close, gap)
     return dict(synthetic=header["synthetic"], source_sha256=digest,
+                policy_sha256=policy_digest(header), span_s=rows[-1]["t"] - rows[0]["t"],
+                images_sha256=images, bundle_id=header.get("bundle_id"),
+                split=annotations.get("split"), media_exhausted=end.get("media_exhausted"),
                 annotation_kind=annotations["kind"], log_sha256=sha256(log),
-                close_s=header["experimental_policy"]["close_s"],
+                close_s=close,
                 modes={name: evaluate(rows, annotations["intervals"], gap, name)
                        for name in rows[0]["modes"]})
 

@@ -43,10 +43,17 @@ def main(argv=None):
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--seconds", type=float)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--report", action="store_true", help="Write a local HTML page and summary JSON")
+    parser.add_argument("--open-report", action="store_true", help="Also open the HTML report on exit")
+    parser.add_argument("--labels", type=Path, help="Score reviewed intervals after a complete media replay")
     parser.add_argument("--paced", action="store_true")
     parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--synthetic", action="store_true")
     args = parser.parse_args(argv)
+    if args.labels and (not (args.frames or args.video) or args.passes != 1 or args.seconds is not None):
+        parser.error("Scoring requires a single full recording or video replay")
+    if args.labels and not args.labels.is_file():
+        parser.error("Interval labels file missing")
     if args.ear_only and args.mode != "ear":
         parser.error("EAR only requires ear mode")
     if args.voice and (args.silent or sys.platform != "win32"):
@@ -86,6 +93,12 @@ def main(argv=None):
         options.extend(["--max-seconds", str(args.seconds)])
     print(f"MARVEL {bundle['id']} | experimental | alerts from {args.mode} | log {output}", flush=True)
     runtime.main(options, bundle_id=bundle["id"] + (".local" if args.ear_fit else ""))
+    if args.report or args.open_report or args.labels:
+        from session_report import report
+        page = report(output, args.labels)
+        if args.open_report:
+            import webbrowser
+            webbrowser.open(page.resolve().as_uri())
 
 
 if __name__ == "__main__":

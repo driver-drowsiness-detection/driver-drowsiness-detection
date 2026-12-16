@@ -8,7 +8,11 @@ if not exist "%PY%" (
     pause
     exit /b 1
 )
-"%PY%" scripts\monitor.py %*
+if "%~1"=="" (
+    "%PY%" scripts\monitor.py --open-report
+) else (
+    "%PY%" scripts\monitor.py %*
+)
 if errorlevel 1 (
     echo See docs\RUN_MARVEL.md for setup checks.
     pause
