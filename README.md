@@ -1,5 +1,7 @@
 # MARVEL eye closure monitor
 
+**Continuing this work?** Start with the [teammate handoff](docs/HANDOFF.md) for the branch history, setup from GitHub, model files and first validation task.
+
 **Windows research demo, 16 December 2026.** On the prepared laptop double click `check_marvel.cmd` for a silent offline check. Double click `run_marvel.cmd` for the live preview. Press Q or Escape to exit and open the report. Use this prototype for stationary experiments only.
 
 Start with [the Windows guide](docs/RUN_MARVEL.md) and [the acceptance record](docs/ACCEPTANCE.md). The current local kit is `dist/MARVEL-Desktop.zip`. It includes the frozen RGB model, offline check, recorder, interval reviewer, scoring and replay comparison. The separate language model and private media stay on the development machine.
