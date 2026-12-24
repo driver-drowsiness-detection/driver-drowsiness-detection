@@ -119,7 +119,7 @@ def test_no_common_classes_no_tuning():
 
 
 def test_real_cli_with_controlled_checkpoint_and_provenance_guard(tmp_path):
-    import torch
+    torch = pytest.importorskip("torch")
     from marvel.cognition.cnn_architecture import EyeCNN
     from marvel.training.transforms import PREPROCESS
     manifest, _ = fixture_manifest(tmp_path)
