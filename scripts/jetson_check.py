@@ -16,7 +16,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 def inventory():
     info = dict(machine=platform.machine(), python=platform.python_version(),
-                executable=sys.executable, aplay=shutil.which("aplay"))
+                executable=sys.executable, aplay=shutil.which("aplay"),
+                espeak_ng=shutil.which("espeak-ng"), piper=shutil.which("piper"),
+                llama_server=shutil.which("llama-server"))
     for name in ("numpy", "cv2", "mediapipe", "yaml", "PIL"):
         info[name] = importlib.util.find_spec(name) is not None
     for path in ("/proc/device-tree/model", "/etc/nv_tegra_release"):
@@ -29,11 +31,14 @@ def inventory():
     return info
 
 
-def probe():
+def probe(profile_path=None):
     import cv2
     import numpy as np
 
-    profile = json.loads((ROOT / "configs/phase1.json").read_text())
+    profile_file = Path(profile_path) if profile_path else ROOT / "configs/phase1.json"
+    if not profile_file.is_absolute():
+        profile_file = ROOT / profile_file
+    profile = json.loads(profile_file.read_text())
     path = ROOT / profile["onnx"]
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != profile["files"][profile["onnx"]]:
@@ -53,13 +58,14 @@ def probe():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("check", choices=("inventory", "cnn", "tone"))
+    parser.add_argument("--profile", type=Path, help="Optional profile JSON (defaults to configs/phase1.json)")
     args = parser.parse_args()
     if args.check == "tone":
         from marvel.actuation.audio import system_player
         system_player()()
         print("Playback call returned. Confirm the physical output separately.")
     else:
-        print(json.dumps(probe() if args.check == "cnn" else inventory(), indent=2))
+        print(json.dumps(probe(args.profile) if args.check == "cnn" else inventory(), indent=2))
 
 
 if __name__ == "__main__":

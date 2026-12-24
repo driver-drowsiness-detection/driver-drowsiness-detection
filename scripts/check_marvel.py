@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import tempfile
 import uuid
 
 from monitor import ROOT, verified_profile
@@ -31,10 +32,10 @@ def verify_files(root):
     return len(names)
 
 
-def model_checks():
+def model_checks(profile_path=None, ear_only=False):
     import numpy as np
 
-    result = probe()
+    result = {} if ear_only else probe(profile_path)
     settings = load_config("configs/runtime.yaml", ROOT)
     detector = Detector(settings["landmarker"], settings["driver_roi"], settings["quality"])
     try:
@@ -45,6 +46,37 @@ def model_checks():
     finally:
         detector.close()
     return result
+
+
+def voice_check(backend="local_hf", model_dir=None, endpoint=None, model_name=None):
+    from marvel.actuation.speech import render_speech
+    from marvel.reasoning.local_model import create_generator
+
+    generator = create_generator(
+        backend,
+        folder=model_dir or (ROOT / "models/llm/SmolLM2-360M-Instruct"),
+        endpoint=endpoint,
+        model_name=model_name,
+    )
+    event = dict(
+        kind="PROLONGED_CLOSURE",
+        event_id="check:voice:1",
+        episode_id="check:ep:1",
+        closure_s=1.8,
+        episode_count=1,
+        mode="ear",
+    )
+    generated = generator.generate(event)
+    with tempfile.TemporaryDirectory() as folder:
+        audio = render_speech(generated["text"], Path(folder) / "check.wav")
+    return {
+        "backend": backend,
+        "source": generated["source"],
+        "text": generated["text"],
+        "generation_s": generated["generation_s"],
+        "tts_backend": audio["tts_backend"],
+        "audio_seconds": audio["audio_seconds"],
+    }
 
 
 def scripted(log, bundle, comparison):
@@ -87,11 +119,30 @@ def scripted(log, bundle, comparison):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", type=Path, help="Optional profile JSON (defaults to configs/phase1.json)")
+    parser.add_argument("--ear-only", action="store_true", help="Skip ONNX model probe when weights are absent")
+    parser.add_argument("--check-voice", action="store_true", help="Also verify LLM text generation and TTS WAV render")
+    parser.add_argument("--voice-backend", choices=("local_hf", "local_chat", "mock"), default="local_hf")
+    parser.add_argument("--voice-endpoint")
+    parser.add_argument("--voice-model-name")
     parser.add_argument("--open", action="store_true", help="Open the local report in a browser")
     args = parser.parse_args()
     count = verify_files(ROOT)
-    bundle = verified_profile("configs/runtime.yaml")
-    checks = dict(verified_kit_files=count, models=model_checks())
+    bundle = (
+        verified_profile("configs/runtime.yaml", args.ear_only, args.profile)
+        if args.profile
+        else verified_profile("configs/runtime.yaml", args.ear_only)
+    )
+    checks = dict(
+        verified_kit_files=count,
+        models=model_checks(args.profile, ear_only=args.ear_only),
+    )
+    if args.check_voice:
+        checks["voice"] = voice_check(
+            backend=args.voice_backend,
+            endpoint=args.voice_endpoint,
+            model_name=args.voice_model_name,
+        )
     comparison = json.loads((ROOT / bundle["comparison"]).read_text(encoding="utf-8"))
     log = ROOT / "reports/local" / f"check_{uuid.uuid4().hex[:10]}.jsonl"
     checks["scripted_events"] = scripted(log, bundle, comparison)

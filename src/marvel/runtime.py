@@ -1,21 +1,23 @@
-"""Laptop cognition with EAR, optional CNN comparison, fixed audio and speech."""
+"""Laptop and edge cognition with EAR, CNN comparison, fatigue tiers, audio and LLM speech."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import math
 from pathlib import Path
 import time
-import uuid
-from datetime import datetime, timezone
 from time import perf_counter
+import uuid
 
-from marvel.contracts import Frame
 from marvel.cognition.camera_pipeline import CameraCognition
 from marvel.cognition.cnn_inference import sha256
+from marvel.cognition.state_machine import EXPERIMENTAL_FATIGUE_POLICY
+from marvel.contracts import Frame
 from marvel.observability.logger import JsonLogger
 from marvel.perception.config import load_config
 from marvel.perception.detection import Detector
 from marvel.perception.pipeline import process_frame
+from marvel.perception.preprocess import apply_clahe_bgr
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,7 +50,22 @@ def main(argv=None, *, bundle_id=None):
     parser.add_argument("--ear-fit", type=Path, help="Reviewed local EAR calibration report")
     parser.add_argument("--alert-mode", choices=("ear", "cnn", "fusion"), default="ear")
     parser.add_argument("--voice", choices=("fixed", "llm"))
+    parser.add_argument("--voice-backend", choices=("local_hf", "local_chat", "mock"), default="local_hf")
     parser.add_argument("--voice-model", type=Path, default=Path("models/llm/SmolLM2-360M-Instruct"))
+    parser.add_argument("--voice-endpoint", help="Local HTTP chat-completions URL for local_chat backend")
+    parser.add_argument("--voice-model-name", help="Model name for local_chat backend (llama.cpp / Ollama)")
+    parser.add_argument("--speak-unavailable", action="store_true",
+                        help="Also announce MONITORING_UNAVAILABLE through the voice layer")
+    parser.add_argument("--fatigue-tiers", action="store_true",
+                        help="Enable experimental rolling closure-burden operational tiers")
+    parser.add_argument("--fatigue-policy", type=Path,
+                        help="Custom JSON policy for operational closure-burden tiers")
+    parser.add_argument("--clahe", action="store_true",
+                        help="Experimental LAB luminance CLAHE for low-light frames")
+    parser.add_argument("--gpio-pin", type=int,
+                        help="Optional reviewed Jetson BOARD GPIO pin for piezo buzzer")
+    parser.add_argument("--gpio-dry-run", action="store_true",
+                        help="Exercise GPIO buzzer contract without physical Jetson.GPIO hardware")
     parser.add_argument("--max-seconds", type=float, help="Bound total capture-loop duration")
     parser.add_argument("--ear-threshold", type=float, required=True,
                         help="Explicit experimental cutoff; no fitted default")
@@ -70,14 +87,22 @@ def main(argv=None, *, bundle_id=None):
         parser.error("max-frames must be positive")
     if args.max_seconds is not None and (not math.isfinite(args.max_seconds) or args.max_seconds <= 0):
         parser.error("max-seconds must be finite and positive")
-    if args.voice == "llm" and not (args.voice_model / "model-manifest.json").is_file():
-        parser.error("Local voice model manifest is missing")
+    if args.voice == "llm":
+        if args.voice_backend == "local_hf" and not (args.voice_model / "model-manifest.json").is_file():
+            parser.error("Local voice model manifest is missing")
+        if args.voice_backend == "local_chat" and (not args.voice_endpoint or not args.voice_model_name):
+            parser.error("local_chat backend requires --voice-endpoint and --voice-model-name")
     settings = load_config(args.config, ROOT)
     run_id = str(uuid.uuid4())
     policy = dict(ear_threshold=args.ear_threshold, close_s=args.close_seconds,
                   recover_s=args.recover_seconds, max_gap_s=args.max_gap_seconds,
                   unavailable_s=args.unavailable_seconds, window_s=args.window_seconds,
                   min_coverage=args.min_coverage)
+    fatigue_policy = None
+    if args.fatigue_policy:
+        fatigue_policy = json.loads(args.fatigue_policy.read_text(encoding="utf-8"))
+    elif args.fatigue_tiers:
+        fatigue_policy = dict(EXPERIMENTAL_FATIGUE_POLICY)
     pose_calibration = (json.loads(args.pose_calibration.read_text(encoding="utf-8"))
                         if args.pose_calibration else None)
     model, model_identity = None, None
@@ -106,24 +131,41 @@ def main(argv=None, *, bundle_id=None):
         policy["ear_threshold"] = cutoff
         if comparison_config:
             comparison_config["ear_calibration"] = mapping
-    cognition = CameraCognition(policy=policy, run_id=run_id, model=model,
-        cnn_threshold=args.cnn_threshold, comparison=comparison_config,
-        alert_mode=args.alert_mode, pose_calibration=pose_calibration)
+    cognition = CameraCognition(
+        policy=policy,
+        run_id=run_id,
+        model=model,
+        cnn_threshold=args.cnn_threshold,
+        comparison=comparison_config,
+        alert_mode=args.alert_mode,
+        pose_calibration=pose_calibration,
+        fatigue_policy=fatigue_policy,
+    )
     if not Path(settings["landmarker"]).is_file():
         raise FileNotFoundError(settings["landmarker"])
     import cv2
-    capture = detector = audio = speech = recording = None
+    capture = detector = audio = buzzer = speech = recording = None
     count, heartbeat_index = 0, 0
     media_exhausted = False
+    active_unavailable_id = None
+    voice_status = None
     images = hashlib.sha256() if args.frames else None
     source_kind = "camera" if args.camera else "video" if args.video else "frames" if args.frames else "image"
     try:
         with JsonLogger(args.output) as log:
             args.output = Path(log.stream.name)
+            voice_manifest_sha = (
+                sha256(args.voice_model / "model-manifest.json")
+                if args.voice == "llm" and args.voice_backend == "local_hf"
+                else None
+            )
             log.write(dict(schema=1, type="run", run_id=run_id,
                            started_utc=datetime.now(timezone.utc).isoformat(), bundle_id=bundle_id,
                            ear_fit_sha256=sha256(args.ear_fit) if args.ear_fit else None,
                            audio_enabled=args.audio,
+                           gpio_pin=args.gpio_pin,
+                           clahe_enabled=args.clahe,
+                           fatigue_policy=fatigue_policy,
                            passes=args.passes, paced=args.paced,
                            recording_sha256=sha256(args.frames) if args.frames else None,
                            video_sha256=video_digest(args.video) if args.video else None,
@@ -133,17 +175,26 @@ def main(argv=None, *, bundle_id=None):
                            experimental_policy=policy, perception_config=settings,
                            cnn=model_identity, comparison_config=comparison_config,
                            alert_mode=args.alert_mode, voice_mode=args.voice,
-                           voice_manifest_sha256=sha256(args.voice_model / "model-manifest.json") if args.voice == "llm" else None,
+                           voice_backend=args.voice_backend if args.voice == "llm" else None,
+                           voice_manifest_sha256=voice_manifest_sha,
                            pose_calibration=pose_calibration,
                            landmark_sha256=sha256(settings["landmarker"])))
             detector = Detector(settings["landmarker"], settings["driver_roi"], settings["quality"])
             if args.audio:
                 from marvel.actuation.audio import FixedAlert
                 audio = FixedAlert()
+            if args.gpio_pin is not None:
+                from marvel.actuation.buzzer import GpioBuzzer
+                buzzer = GpioBuzzer(args.gpio_pin, dry_run=args.gpio_dry_run)
             if args.voice:
                 from marvel.actuation.speech_alerts import SpeechAlerts
-                speech = SpeechAlerts(args.output.parent / (args.output.stem + "_speech"),
-                                      args.voice_model if args.voice == "llm" else None)
+                speech = SpeechAlerts(
+                    args.output.parent / (args.output.stem + "_speech"),
+                    args.voice_model if (args.voice == "llm" and args.voice_backend == "local_hf") else None,
+                    backend=args.voice_backend if args.voice == "llm" else "local_hf",
+                    endpoint=args.voice_endpoint,
+                    model_name=args.voice_model_name,
+                )
             if args.camera:
                 from marvel.perception.capture import LiveCapture
                 capture = LiveCapture(settings["capture"])
@@ -164,11 +215,18 @@ def main(argv=None, *, bundle_id=None):
             while True:
                 if args.max_seconds is not None and perf_counter() - loop_started >= args.max_seconds:
                     break
+                active_voice_token = cognition.trigger.episode_id or active_unavailable_id
                 if speech is not None:
-                    for item in speech.poll(cognition.trigger.episode_id):
+                    for item in speech.poll(active_voice_token):
+                        if item.get("status") == "generated" and item.get("text"):
+                            voice_status = f"{item.get('source', 'voice')}: {item['text']}"
                         log.write(dict(schema=1, type="voice", run_id=run_id, **item))
                 if audio is not None:
                     completed = audio.poll()
+                    if completed is not None:
+                        log.write(dict(schema=1, type="actuation", run_id=run_id, **completed))
+                if buzzer is not None:
+                    completed = buzzer.poll()
                     if completed is not None:
                         log.write(dict(schema=1, type="actuation", run_id=run_id, **completed))
                 if args.camera:
@@ -199,6 +257,8 @@ def main(argv=None, *, bundle_id=None):
                                        sample_id=frame.sample_id, t=frame.t, reason="before_last_update"))
                         continue
                     processing_started = perf_counter()
+                    if args.clahe:
+                        frame = Frame(frame.sample_id, frame.t, apply_clahe_bgr(frame.image))
                     eyes, status, metrics, age = process_frame(frame, detector, settings["max_frame_age_s"])
                 else:
                     if args.frames:
@@ -219,6 +279,8 @@ def main(argv=None, *, bundle_id=None):
                         t = 0.0
                     if not math.isfinite(t) or (cognition.trigger.last is not None and t <= cognition.trigger.last):
                         raise ValueError("Video timestamps must be finite and strictly increasing")
+                    if args.clahe:
+                        image = apply_clahe_bgr(image)
                     frame = Frame(f"{run_id}:{count}", t, image)
                     processing_started = perf_counter()
                     eyes, status, metrics = detector.process(frame)
@@ -228,6 +290,8 @@ def main(argv=None, *, bundle_id=None):
                     evidence_age_s=age, max_age_s=settings["max_frame_age_s"] if args.camera else None)
                 cognition_ms = (perf_counter() - decision_started) * 1000
                 decision_age_s = age + cognition_ms / 1000 if args.camera else None
+                if record["decision"]["observation"] != "UNKNOWN":
+                    active_unavailable_id = None
                 log.write(dict(schema=1, type="observation", run_id=run_id,
                                processing_ms=(perf_counter() - processing_started) * 1000,
                                frame_index=count, elapsed_s=perf_counter() - loop_started,
@@ -235,16 +299,45 @@ def main(argv=None, *, bundle_id=None):
                                cognition_ms=cognition_ms, decision_age_s=decision_age_s, **record))
                 for event in record["decision"]["events"]:
                     print(f"{event['t']:.3f} {event['kind']} {event['episode_id']}", flush=True)
-                    if audio is not None:
-                        log.write(dict(schema=1, type="actuation", run_id=run_id,
-                                       event_id=event["event_id"], status=audio.submit(event)))
-                    if speech is not None:
-                        log.write(dict(schema=1, type="voice", run_id=run_id,
-                                       event_id=event["event_id"], status=speech.submit(event)))
+                    if event["kind"] == "PROLONGED_CLOSURE":
+                        if audio is not None:
+                            if speech is not None:
+                                speech.on_fixed_tone()
+                            log.write(dict(schema=1, type="actuation", run_id=run_id,
+                                           event_id=event["event_id"], status=audio.submit(event)))
+                        if buzzer is not None:
+                            log.write(dict(schema=1, type="actuation", run_id=run_id,
+                                           event_id=event["event_id"], status=buzzer.submit(event)))
+                        if speech is not None:
+                            voice_event = cognition.enrich_event_for_voice(event, record)
+                            log.write(dict(schema=1, type="voice", run_id=run_id,
+                                           event_id=event["event_id"], status=speech.submit(voice_event)))
+                    elif event["kind"] == "MONITORING_UNAVAILABLE":
+                        if audio is not None:
+                            log.write(dict(schema=1, type="actuation", run_id=run_id,
+                                           event_id=event["event_id"], status=audio.submit(event)))
+                        if speech is not None and args.speak_unavailable:
+                            active_unavailable_id = event["event_id"]
+                            voice_event = cognition.enrich_event_for_voice(event, record)
+                            log.write(dict(schema=1, type="voice", run_id=run_id,
+                                           event_id=event["event_id"], status=speech.submit(voice_event)))
+                    else:
+                        if event["kind"] in ("RECOVERED", "TRACK_ENDED_UNRESOLVED"):
+                            voice_status = None
+                        if audio is not None:
+                            log.write(dict(schema=1, type="actuation", run_id=run_id,
+                                           event_id=event["event_id"], status=audio.submit(event)))
+                        if speech is not None:
+                            log.write(dict(schema=1, type="voice", run_id=run_id,
+                                           event_id=event["event_id"], status=speech.submit(event)))
                 count += 1
                 if args.display:
                     from marvel.observability.overlay import draw_monitor
-                    view = draw_monitor(frame, eyes, record, bundle_id, count / (perf_counter() - loop_started))
+                    view = draw_monitor(
+                        frame, eyes, record, bundle_id,
+                        count / (perf_counter() - loop_started),
+                        voice_status=voice_status,
+                    )
                     cv2.imshow("MARVEL cognition", view)
                     if cv2.waitKey(1) & 0xFF in (27, ord("q")):
                         break
@@ -255,6 +348,11 @@ def main(argv=None, *, bundle_id=None):
             if audio is not None:
                 audio.close()
                 completed = audio.poll()
+                if completed is not None:
+                    log.write(dict(schema=1, type="actuation", run_id=run_id, **completed))
+            if buzzer is not None:
+                buzzer.close()
+                completed = buzzer.poll()
                 if completed is not None:
                     log.write(dict(schema=1, type="actuation", run_id=run_id, **completed))
             if speech is not None:
@@ -284,9 +382,13 @@ def main(argv=None, *, bundle_id=None):
                         audio.close()
                 finally:
                     try:
-                        if speech is not None:
-                            speech.close()
+                        if buzzer is not None:
+                            buzzer.close()
                     finally:
-                        if args.display:
-                            cv2.destroyAllWindows()
+                        try:
+                            if speech is not None:
+                                speech.close()
+                        finally:
+                            if args.display:
+                                cv2.destroyAllWindows()
     print(f"Processed {count} frame(s). Log: {args.output}")

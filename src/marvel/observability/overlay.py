@@ -2,10 +2,11 @@ import math
 
 import cv2
 import numpy as np
+from marvel.cognition.state_machine import PROPOSAL_TIER_LABELS
 from marvel.perception.crops import eye_box
 
 
-def draw_monitor(frame, eyes, record, bundle_id, fps):
+def draw_monitor(frame, eyes, record, bundle_id, fps, voice_status=None):
     """Keep the face clear and the selected alert source distinct from comparisons."""
     image = frame.image.copy()
     if record["face_status"] in ("valid", "invalid_eye"):
@@ -14,7 +15,10 @@ def draw_monitor(frame, eyes, record, bundle_id, fps):
                 for x, y in eye.points:
                     cv2.circle(image, (round(x), round(y)), 1, (200, 255, 115), -1)
     width = max(600, image.shape[1])
-    panel = np.full((104 + 23 * len(record["modes"]), width, 3), (35, 26, 21), np.uint8)
+    tier = record.get("tier")
+    show_tier = bool(tier and tier != "UNDECIDED")
+    extra_lines = int(show_tier) + int(bool(voice_status))
+    panel = np.full((104 + 23 * (len(record["modes"]) + extra_lines), width, 3), (35, 26, 21), np.uint8)
 
     def line(y, text, color=(235, 228, 218), scale=.51):
         cv2.putText(panel, text, (14, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
@@ -27,11 +31,24 @@ def draw_monitor(frame, eyes, record, bundle_id, fps):
     line(24, f"{mode.upper()}   {decision['state']}   |   closure {decision['closure_s']:.2f} s"
          f"   |   {record['face_status']}", color, .59)
     mar = "?" if record["mar"] is None else f"{record['mar']:.2f}"
-    line(48, f"MAR {mar}    |    window coverage {record['rolling']['coverage']:.0%}    |    {fps:.1f} fps")
-    for i, (name, result) in enumerate(record["modes"].items()):
+    rolling = record["rolling"]
+    frac = f"  |  closure_frac {rolling['closure_fraction']:.0%}" if rolling.get("ready") and rolling.get("closure_fraction") is not None else ""
+    mouth_n = (record.get("mouth") or {}).get("recent_count", 0)
+    mouth_txt = f"  |  mouth_open {mouth_n}" if mouth_n else ""
+    line(48, f"MAR {mar}{mouth_txt}   |   cov {rolling['coverage']:.0%}{frac}   |   {fps:.1f} fps")
+    cursor = 73
+    for name, result in record["modes"].items():
         scores = {e["side"]: f"{e['value']:.3f}" for e in result["estimates"] if e["valid"]}
-        line(73 + i * 23, f"{name.upper():8}  L {scores.get('left', '?')}   R {scores.get('right', '?')}"
+        line(cursor, f"{name.upper():8}  L {scores.get('left', '?')}   R {scores.get('right', '?')}"
              f"     {result['decision']['observation']}")
+        cursor += 23
+    if show_tier:
+        label = PROPOSAL_TIER_LABELS.get(tier, tier)
+        line(cursor, f"TIER     {tier}  ({label})", (255, 215, 130), .49)
+        cursor += 23
+    if voice_status:
+        clipped = voice_status if len(voice_status) <= 68 else voice_status[:65] + "..."
+        line(cursor, f"VOICE    {clipped}", (175, 232, 255), .46)
     line(len(panel) - 12, f"MARVEL   {bundle_id or 'custom'}   |   experimental   |   Q quit", (195, 176, 146), .46)
     canvas = np.zeros((len(image) + len(panel), width, 3), np.uint8)
     x = (width - image.shape[1]) // 2

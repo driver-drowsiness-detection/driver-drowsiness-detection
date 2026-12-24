@@ -6,13 +6,14 @@ from marvel.contracts import Estimate, UNKNOWN, bilateral
 from .ear_classifier import probability, state
 from .fusion import combine, score_state, validate_score, _unit
 from .perclos import ClosureWindow
+from .state_machine import FatigueState
 from .trigger import Trigger
 
 
 class Comparison:
     def __init__(self, *, run_id, ear_threshold, ear_calibration, cnn_threshold,
                  fusion_threshold, alpha, close_s, recover_s, max_gap_s,
-                 unavailable_s, window_s, min_coverage):
+                 unavailable_s, window_s, min_coverage, fatigue_policy=None):
         if not math.isfinite(ear_threshold) or ear_threshold <= 0:
             raise ValueError("EAR threshold must be finite and positive")
         for name, value in (("CNN threshold", cnn_threshold),
@@ -27,6 +28,7 @@ class Comparison:
                          for mode in ("ear", "cnn", "fusion")}
         self.windows = {mode: ClosureWindow(window_s, max_gap_s, min_coverage)
                         for mode in self.triggers}
+        self.tiers = {mode: FatigueState(fatigue_policy) for mode in self.triggers}
         self.last = None
 
     @staticmethod
@@ -73,10 +75,16 @@ class Comparison:
         modes = {}
         for mode, observation in observations.items():
             decision = self.triggers[mode].update(t, observation, track, sample_id=sample_id)
+            rolling = self.windows[mode].update(t, observation, track)
+            tier = self.tiers[mode].update(
+                t, rolling["closure_fraction"], decision.alarm_active,
+                observation != UNKNOWN, track,
+            )
             modes[mode] = {
                 "estimates": [asdict(e) for e in evidence[mode]],
                 "decision": asdict(decision),
-                "rolling": self.windows[mode].update(t, observation, track),
+                "rolling": rolling,
+                "tier": tier,
             }
         self.last = t
         return {"sample_id": sample_id, "t": t, "track": track,

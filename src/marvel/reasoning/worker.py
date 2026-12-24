@@ -1,15 +1,18 @@
 """Bounded background generation; detection never waits for the language model."""
+import math
 import multiprocessing as mp
 from queue import Empty
 import time
-import math
 
-from marvel.reasoning.local_model import LocalGenerator, validate_event
+from marvel.reasoning.local_model import create_generator, validate_event
+from marvel.reasoning.prompt_builder import SUPPORTED_KINDS
 
 
-def _serve(folder, requests, results):
+def _serve(config, requests, results):
     try:
-        generator = LocalGenerator(folder)
+        if isinstance(config, (str, bytes)):
+            config = {"backend": "local_hf", "folder": config}
+        generator = create_generator(**config)
         results.put({"status": "ready"})
         while True:
             event = requests.get()
@@ -21,10 +24,13 @@ def _serve(folder, requests, results):
 
 
 class VoiceWorker:
-    def __init__(self, folder, timeout_s=8.0, startup_s=90.0,
-                 *, clock=time.monotonic, context=None):
+    def __init__(self, folder=None, timeout_s=8.0, startup_s=90.0,
+                 *, backend="local_hf", endpoint=None, model_name=None,
+                 allow_validated_freeform=True, clock=time.monotonic, context=None):
         if any(not math.isfinite(v) or v <= 0 for v in (timeout_s, startup_s)):
             raise ValueError("Voice timeouts must be finite and positive")
+        if backend not in ("local_hf", "local_chat", "mock"):
+            raise ValueError(f"Unknown voice backend: {backend}")
         self.clock = clock
         self.timeout_s, self.startup_s = timeout_s, startup_s
         self.started = clock()
@@ -33,11 +39,21 @@ class VoiceWorker:
         self.closed = False
         ctx = context or mp.get_context("spawn")
         self.requests, self.results = ctx.Queue(1), ctx.Queue(1)
-        self.process = ctx.Process(target=_serve, args=(str(folder), self.requests, self.results), daemon=True)
+        worker_config = dict(
+            backend=backend,
+            folder=str(folder) if folder is not None else None,
+            endpoint=endpoint,
+            model_name=model_name,
+            timeout_s=min(float(timeout_s), 6.0),
+            allow_validated_freeform=allow_validated_freeform,
+        )
+        self.process = ctx.Process(
+            target=_serve, args=(worker_config, self.requests, self.results), daemon=True
+        )
         self.process.start()
 
     def submit(self, event):
-        if event.get("kind") != "PROLONGED_CLOSURE":
+        if event.get("kind") not in SUPPORTED_KINDS:
             return "ignored"
         validate_event(event)
         if self.closed:
@@ -47,7 +63,8 @@ class VoiceWorker:
         if self.pending is not None:
             return "busy_dropped"
         self.requests.put_nowait(dict(event))
-        self.pending = (event["episode_id"], self.clock())
+        key = event.get("episode_id") or event["event_id"]
+        self.pending = (key, self.clock())
         return "submitted"
 
     def poll(self, active_episode):
@@ -71,7 +88,13 @@ class VoiceWorker:
         elif result["status"] == "generated":
             expected = self.pending[0] if self.pending else None
             self.pending = None
-            if result["episode_id"] != active_episode or result["episode_id"] != expected:
+            result_key = result.get("episode_id") or result.get("event_id")
+            # For closure episodes active_episode must still match; for monitoring-unavailable
+            # (episode_id=None) check against expected key or matching active token.
+            if result.get("episode_id") is not None:
+                if result["episode_id"] != active_episode or result_key != expected:
+                    result["status"] = "stale_discarded"
+            elif expected is not None and result_key != expected:
                 result["status"] = "stale_discarded"
         elif result["status"] == "failed":
             self.close()

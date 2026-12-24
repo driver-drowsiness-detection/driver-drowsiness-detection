@@ -70,6 +70,66 @@ def page(log, data, evaluation):
         chart = render(log)
     else:
         chart = "<p>A time plot requires at least two samples.</p>"
+
+    extra_sections = []
+    tiers_by_mode = data.get("tiers_by_mode")
+    if tiers_by_mode:
+        tier_names = (
+            "LOW_CLOSURE_BURDEN",
+            "ELEVATED_CLOSURE_BURDEN",
+            "HIGH_CLOSURE_BURDEN",
+            "PROLONGED_CLOSURE",
+            "INSUFFICIENT_WINDOW",
+            "UNKNOWN",
+        )
+        tier_rows = [
+            [m.upper(), *(tiers_by_mode.get(m, {}).get(t, 0) for t in tier_names)]
+            for m in modes
+        ]
+        extra_sections.append(
+            "<h2>Operational closure-burden tiers</h2>"
+            "<p>Experimental rolling-window proxy tiers (not clinical fatigue diagnoses). "
+            f"Supporting prolonged mouth openings observed: {data.get('prolonged_mouth_openings', 0)}.</p>"
+            + table(
+                ["Mode", "Low", "Elevated", "High", "Prolonged Alert", "Warming Up", "Unknown"],
+                tier_rows,
+            )
+        )
+
+    voice = data.get("voice_summary")
+    if voice:
+        gen = voice.get("generation_s")
+        statuses = voice.get("statuses", {})
+        sources = voice.get("sources", {})
+        summary_line = (
+            f"Voice mode: {data.get('voice_mode') or 'enabled'} "
+            f"({data.get('voice_backend') or 'fixed'}). "
+            f"Generated {statuses.get('generated', 0)} "
+            f"(LLM: {sources.get('local_llm', 0) + sources.get('local_chat', 0)}, "
+            f"mock: {sources.get('mock', 0)}, "
+            f"fallback: {sources.get('fixed_fallback', 0)}). "
+            f"Playback requests: {statuses.get('playback_requested', 0)}. "
+            f"Median generation: {number(gen['median'], ' s') if gen else 'Unavailable'}."
+        )
+        warning_rows = [
+            [
+                w.get("event_id") or "",
+                w.get("scenario") or "",
+                w.get("source") or "",
+                number(w.get("generation_s"), " s"),
+                w.get("text") or "",
+            ]
+            for w in voice.get("warnings", [])
+        ]
+        voice_table = (
+            table(["Event", "Scenario", "Source", "Latency", "Spoken warning"], warning_rows)
+            if warning_rows
+            else "<p>No voice warnings were generated during this session.</p>"
+        )
+        extra_sections.append(
+            f"<h2>Reasoning &amp; voice actuation</h2><p>{escape(summary_line)}</p>{voice_table}"
+        )
+
     detail = "<p>No interval labels were supplied. Event recall and false alert rates are unavailable.</p>"
     if evaluation:
         provenance = "Scripted intervals" if evaluation["synthetic"] else "Provided intervals"
@@ -111,7 +171,7 @@ svg{{width:100%;height:auto;min-width:790px;display:block}}footer{{font-size:14p
 <h2>{heading}</h2>{results}
 <p>Known means both eyes agreed. The denominator includes {data['heartbeats']} camera stall updates.
 A timer can stay active while the current observation is unknown. {escape(sound)}</p>
-<div class=scroll>{chart}</div><h2>{"Expected behavior" if demo else "Event evaluation"}</h2>{detail}
+<div class=scroll>{chart}</div>{"".join(extra_sections)}<h2>{"Expected behavior" if demo else "Event evaluation"}</h2>{detail}
 <footer>Local research prototype &nbsp; / &nbsp; No images or source paths in this page.
 Processing time excludes camera exposure and sound playback.</footer></main></body></html>"""
 
