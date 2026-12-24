@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marvel-drowsiness-detection"
-version = "0.0.0"
-description = "Scaffold for the MARVEL EAR, CNN and fusion comparison"
+version = "0.1.0"
+description = "MARVEL eye closure monitoring and comparison of EAR, CNN and fusion"
+requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
 

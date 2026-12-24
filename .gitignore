@@ -1,5 +1,10 @@
 # Local Python environments and generated files
 .venv/
+.venv-perception/
+.venv-cognition/
+reports/local/
+configs/local-*.yaml
+configs/local-*.json
 venv/
 __pycache__/
 *.py[cod]
@@ -37,5 +42,6 @@ htmlcov/
 *.onnx
 *.engine
 *.task
+/models/llm/
 Thumbs.db
 Desktop.ini

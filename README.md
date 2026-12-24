@@ -1,63 +1,45 @@
-# MARVEL drowsiness monitoring
+# MARVEL eye closure monitor
 
-Status: the revised src/marvel layout is scaffold only. The earlier baseline code and tests are preserved in legacy/phase1_initial; they have not been ported into the revised pipeline.
+**Continuing this work?** Start with the [teammate handoff](docs/HANDOFF.md) for the branch history, setup from GitHub, model files and first validation task.
 
-Start with [team setup](docs/TEAM_START_HERE.md). The complete module plan is in the [system design](docs/PHASE_1_SYSTEM_DESIGN.md), section 7. Every path in its revised target tree has been created. Existing design documents and diagrams are retained.
+**Windows research demo, 16 December 2026.** On the prepared laptop double click `check_marvel.cmd` for a silent offline check. Double click `run_marvel.cmd` for the live preview. Press Q or Escape to exit and open the report. Use this prototype for stationary experiments only.
 
-The operational utility in the revised scaffold is the standard library environment inspection:
+Start with [the Windows guide](docs/RUN_MARVEL.md) and [the acceptance record](docs/ACCEPTANCE.md). The current local kit is `dist/MARVEL-Desktop.zip`. It includes the frozen RGB model, offline check, recorder, interval reviewer, scoring and replay comparison. The separate language model and private media stay on the development machine.
 
-```powershell
-python scripts/inspect_environment.py
-```
+The launcher compares landmark geometry (EAR), a trained eye CNN and weighted fusion on each frame. Each method has a separate timer. EAR controls the default tone. Windows speech is optional. The camera monitor saves measurements and events locally. It does not record images.
 
-Use an installed Python interpreter. An unavailable command is a setup blocker to record, not an invitation to install arbitrary packages.
+**RGB update, 13 December 2026.** The new CNN caught 10 of 16 reviewed closed webcam pairs, up from zero. EAR caught 11 and fusion caught 12. None called any of the 98 reviewed open pairs closed. These frames come from one EAR calibration participant. Independent video event rates and physical Nano behavior remain unverified. Keep this model and kit local for noncommercial research.
 
-## Planned data flow
+![Three histories from the same recording](docs/assets/rgb_camera_timeline.svg)
 
-```text
-Camera or video
-    ↓
-Face landmarks and eye crops
-    ↓
-EAR estimate or CNN estimate or calibrated combination
-    ↓
-Shared duration and recovery logic
-    ↓
-Fixed sound + display + logs
-```
+## Set up another PC
 
-The CNN classifies eye images as open or closed. The temporal controller interprets closure over time.
+Extract the local runtime ZIP and run `setup_marvel.cmd` with Python 3.11 x64 available. Then run `run_marvel.cmd`. The kit includes the selected ONNX graph, its metadata, the landmark model and checksum manifest. No GPU is required for the default application.
 
-## Scaffold conventions
+A Git checkout excludes model binaries and private data. After setup, `run_marvel.cmd --ear-only` runs the landmark baseline. For the complete comparison, restore the model files named in [the versioned profile](configs/phase1.json) from the local kit or train, export and build a new profile using the [reproduction guide](docs/RGB_GENERALIZATION.md).
 
-1. Python modules contain responsibility notes, not fake predictions.
-2. Unimplemented application and script entry points exit with an explicit error.
-3. Test files describe pending behavioural checks and currently contain no tests.
-4. Configuration files are empty mappings with pending decisions documented in comments.
-5. Dependency lists contain comments only. Installing them does not install a working detector.
-6. Empty directories contain .gitkeep so they survive Git checkout.
-7. Real recordings, model files and run outputs remain local under the ignored directories.
+## Read in this order
 
-Package metadata establishes the src layout. The build backend requirement is packaging scaffolding, not a validated Windows or Jetson environment. The supported Python range and numerical dependency pins remain pending the environment audit.
+1. [Launch, adjust the camera, calibrate and troubleshoot](docs/RUN_MARVEL.md)
+2. [Learn the pipeline with a timeline and code walkthrough](docs/learn/phase1.md)
+3. [RGB decision record and reproduction commands](docs/RGB_GENERALIZATION.md) and [training walkthrough](docs/learn/rgb-generalization.md)
+4. [Measurements, model hashes and evaluation results](docs/evidence/rgb_transfer.json)
+5. [Original Jetson Nano transfer and acceptance procedure](docs/JETSON_SWITCH.md)
+6. [Phase 1 proposal and acceptance criteria](docs/PHASE_1_SYSTEM_DESIGN.md)
+7. [Independent interval review and scoring](docs/learn/event-review.md)
+8. [Offline check, reports and replay timing](docs/learn/session-report.md)
+9. [How the five fusion weights compared](docs/learn/fusion-validation.md)
 
-After the leads validate and document the laptop environment, install the agreed dependencies and run:
+## Earlier engineering records
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\python.exe -c "import marvel; print(marvel.__file__)"
-```
+These are dated experiments and component guides. Use the launcher above for the current application.
 
-Editable installation makes imports use src/marvel. It does not implement the application.
-
-## First completion gate
-
-All four people can describe their setup and Git workflow. Vishruth and Arushuuu own the ML pipeline, data decisions and experiments. shamaa007 and niharika526 independently build camera input, overlays, logging, fixed audio and runtime tooling, with Vishruth reviewing their deliverables. First evidence: senior-owned contracts and dataset audit, junior-owned camera preview and synthetic-record logger. See the team guide for individual deliverables.
-
-The existing Word handbook and design ZIP predate this ownership revision. Use docs/TEAM_START_HERE.md and the current Markdown design for assignments; those older exports are not the current team plan.
-
-
-## Existing baseline and current checkout
-
-The active local clone on Vishruth's machine is C:/Users/alwan/Documents/driver-drowsiness-detection. Open it in your editor for future development. The Desktop scaffold is an older reference copy.
-
-See [the preserved baseline](legacy/phase1_initial/MIGRATION_NOTE.md) and [migration verification](docs/GIT_MIGRATION.md). The legacy requirements are historical pins, not a tested environment for the revised pipeline. Existing feature and trigger tests can be run explicitly from the legacy directory; the revised test files remain placeholders.
+* [Camera collection and review](docs/CAMERA_EVALUATION_COLLECTION.md)
+* [Original MRL profile and decisions](docs/PHASE1_DECISIONS.md)
+* [Dataset inspection](docs/DATASET_ACCESS_AND_INSPECTION.md)
+* [MRL training and known transfer failures](docs/MRL_LOCAL_CONTINUATION_2026_11_09.md)
+* [RT BENE pilot](docs/RT_BENE_PUBLIC_DATA_EXPERIMENT_2026_11_10.md)
+* [Comparison methodology](docs/FUSION_CALIBRATION_WORKFLOW.md)
+* [Controller semantics](docs/TEMPORAL_CONTROLLER.md)
+* [Perception subsystem](docs/PERCEPTION_INTEGRATION.md)
+* [Team development workflow](docs/PERCEPTION_TEAM_WORKFLOW.md)

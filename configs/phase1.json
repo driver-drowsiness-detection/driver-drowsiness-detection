@@ -1,0 +1,24 @@
+{
+  "id": "phase1.c08667da",
+  "landmark_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "channels": 3,
+  "onnx": "models/exports/rgb_v1.onnx",
+  "checkpoint_sha256": "a3ae1c6d0cf5f36992a8fd2fff1165e2c339d68a4d2b07e6d6e5552868a23b87",
+  "ramp_logit": 5.346673488616943,
+  "comparison": "configs/phase1-comparison.json",
+  "files": {
+    "models/exports/rgb_v1.onnx": "c08667da52245d44caab61261d9b8386b1f41f26b7435828b2a7fe12a15027b6",
+    "models/exports/rgb_v1.onnx.json": "9ab5c633d6b4901571301ebf48daf9d4fe721d4c208f75ca61d0b6f7dc38d674",
+    "configs/phase1-comparison.json": "5e1842556dbec3798ad7b0113940f330829b773923fcf85621d392eb43a8e0e0"
+  },
+  "cnn_threshold": 0.5,
+  "policy": {
+    "ear-threshold": 0.24647,
+    "close-seconds": 1.5,
+    "recover-seconds": 0.5,
+    "max-gap-seconds": 0.25,
+    "unavailable-seconds": 2,
+    "window-seconds": 60,
+    "min-coverage": 0.8
+  }
+}

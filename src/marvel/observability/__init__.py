@@ -1,1 +1,1 @@
-"""MARVEL package scaffold. Runtime behaviour is pending."""
+"""Runtime logs and visual overlays."""

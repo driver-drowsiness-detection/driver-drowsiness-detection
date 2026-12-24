@@ -1,0 +1,393 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 692" width="1100" height="692">
+<rect width="100%" height="100%" fill="#f7f9fa"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#163047">
+<text x="36" y="41" font-size="27" font-weight="700">MARVEL    /    Eye observations</text>
+<text x="36" y="69" font-size="15" font-weight="400">Recorded decisions    |    1,739 frames    |    59.98 seconds    |    Alert source EAR</text>
+<rect x="36" y="92" width="18" height="14" fill="#23827c"/>
+<text x="62" y="105" font-size="15" font-weight="400">Open</text>
+<rect x="187" y="92" width="18" height="14" fill="#ef9450"/>
+<text x="213" y="105" font-size="15" font-weight="400">Closed</text>
+<rect x="338" y="92" width="18" height="14" fill="#b7c3cd"/>
+<text x="364" y="105" font-size="15" font-weight="400">Unknown</text>
+<rect x="489" y="92" width="18" height="14" fill="#9f3147"/>
+<text x="515" y="105" font-size="15" font-weight="400">Alert</text>
+<text x="710" y="105" font-size="14" font-weight="400">Blank space indicates a sampling gap</text>
+<text x="36" y="147" font-size="18" font-weight="600">Whole run</text>
+<text x="36" y="190" font-size="15" font-weight="600">EAR</text>
+<text x="937" y="190" font-size="14" font-weight="400">96.7% known</text>
+<rect x="132.00" y="169" width="17.80" height="30" fill="#23827c"><title>OPEN 0.000 to 1.360 s</title></rect>
+<rect x="149.80" y="169" width="2.25" height="30" fill="#ef9450"><title>CLOSED 1.360 to 1.532 s</title></rect>
+<rect x="152.05" y="169" width="2.45" height="30" fill="#b7c3cd"><title>UNKNOWN 1.532 to 1.719 s</title></rect>
+<rect x="154.50" y="169" width="60.73" height="30" fill="#23827c"><title>OPEN 1.719 to 6.360 s</title></rect>
+<rect x="215.23" y="169" width="2.66" height="30" fill="#ef9450"><title>CLOSED 6.360 to 6.563 s</title></rect>
+<rect x="217.89" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 6.563 to 6.594 s</title></rect>
+<rect x="218.29" y="169" width="5.12" height="30" fill="#23827c"><title>OPEN 6.594 to 6.985 s</title></rect>
+<rect x="223.41" y="169" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 6.985 to 7.032 s</title></rect>
+<rect x="224.03" y="169" width="16.15" height="30" fill="#23827c"><title>OPEN 7.032 to 8.266 s</title></rect>
+<rect x="240.17" y="169" width="2.66" height="30" fill="#ef9450"><title>CLOSED 8.266 to 8.469 s</title></rect>
+<rect x="242.83" y="169" width="1.23" height="30" fill="#b7c3cd"><title>UNKNOWN 8.469 to 8.563 s</title></rect>
+<rect x="244.06" y="169" width="1.83" height="30" fill="#23827c"><title>OPEN 8.563 to 8.703 s</title></rect>
+<rect x="245.89" y="169" width="2.87" height="30" fill="#b7c3cd"><title>UNKNOWN 8.703 to 8.922 s</title></rect>
+<rect x="248.76" y="169" width="50.30" height="30" fill="#23827c"><title>OPEN 8.922 to 12.766 s</title></rect>
+<rect x="299.06" y="169" width="3.48" height="30" fill="#ef9450"><title>CLOSED 12.766 to 13.032 s</title></rect>
+<rect x="302.54" y="169" width="34.76" height="30" fill="#23827c"><title>OPEN 13.032 to 15.688 s</title></rect>
+<rect x="337.30" y="169" width="2.45" height="30" fill="#ef9450"><title>CLOSED 15.688 to 15.875 s</title></rect>
+<rect x="339.75" y="169" width="17.80" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="357.55" y="169" width="26.98" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="384.53" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.328 s</title></rect>
+<rect x="384.94" y="169" width="30.06" height="30" fill="#23827c"><title>OPEN 19.328 to 21.625 s</title></rect>
+<rect x="415.00" y="169" width="1.64" height="30" fill="#ef9450"><title>CLOSED 21.625 to 21.750 s</title></rect>
+<rect x="416.63" y="169" width="26.17" height="30" fill="#23827c"><title>OPEN 21.750 to 23.750 s</title></rect>
+<rect x="442.81" y="169" width="2.46" height="30" fill="#ef9450"><title>CLOSED 23.750 to 23.938 s</title></rect>
+<rect x="445.27" y="169" width="24.33" height="30" fill="#23827c"><title>OPEN 23.938 to 25.797 s</title></rect>
+<rect x="469.60" y="169" width="1.85" height="30" fill="#ef9450"><title>CLOSED 25.797 to 25.938 s</title></rect>
+<rect x="471.44" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 25.938 to 25.969 s</title></rect>
+<rect x="471.85" y="169" width="27.00" height="30" fill="#23827c"><title>OPEN 25.969 to 28.032 s</title></rect>
+<rect x="498.84" y="169" width="2.04" height="30" fill="#ef9450"><title>CLOSED 28.032 to 28.188 s</title></rect>
+<rect x="500.89" y="169" width="26.58" height="30" fill="#23827c"><title>OPEN 28.188 to 30.219 s</title></rect>
+<rect x="527.46" y="169" width="2.66" height="30" fill="#ef9450"><title>CLOSED 30.219 to 30.422 s</title></rect>
+<rect x="530.12" y="169" width="27.19" height="30" fill="#23827c"><title>OPEN 30.422 to 32.500 s</title></rect>
+<rect x="557.31" y="169" width="2.46" height="30" fill="#ef9450"><title>CLOSED 32.500 to 32.688 s</title></rect>
+<rect x="559.77" y="169" width="23.31" height="30" fill="#23827c"><title>OPEN 32.688 to 34.469 s</title></rect>
+<rect x="583.08" y="169" width="2.04" height="30" fill="#ef9450"><title>CLOSED 34.469 to 34.625 s</title></rect>
+<rect x="585.12" y="169" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 34.625 to 34.657 s</title></rect>
+<rect x="585.54" y="169" width="36.59" height="30" fill="#23827c"><title>OPEN 34.657 to 37.453 s</title></rect>
+<rect x="622.13" y="169" width="1.85" height="30" fill="#ef9450"><title>CLOSED 37.453 to 37.594 s</title></rect>
+<rect x="623.98" y="169" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 37.594 to 37.657 s</title></rect>
+<rect x="624.80" y="169" width="3.47" height="30" fill="#23827c"><title>OPEN 37.657 to 37.922 s</title></rect>
+<rect x="628.27" y="169" width="2.25" height="30" fill="#ef9450"><title>CLOSED 37.922 to 38.094 s</title></rect>
+<rect x="630.52" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 38.094 to 38.125 s</title></rect>
+<rect x="630.93" y="169" width="21.27" height="30" fill="#23827c"><title>OPEN 38.125 to 39.750 s</title></rect>
+<rect x="652.19" y="169" width="3.27" height="30" fill="#ef9450"><title>CLOSED 39.750 to 40.000 s</title></rect>
+<rect x="655.46" y="169" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 40.000 to 40.032 s</title></rect>
+<rect x="655.88" y="169" width="20.44" height="30" fill="#23827c"><title>OPEN 40.032 to 41.594 s</title></rect>
+<rect x="676.32" y="169" width="3.06" height="30" fill="#ef9450"><title>CLOSED 41.594 to 41.828 s</title></rect>
+<rect x="679.39" y="169" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 41.828 to 41.860 s</title></rect>
+<rect x="679.81" y="169" width="22.29" height="30" fill="#23827c"><title>OPEN 41.860 to 43.563 s</title></rect>
+<rect x="702.09" y="169" width="3.06" height="30" fill="#ef9450"><title>CLOSED 43.563 to 43.797 s</title></rect>
+<rect x="705.15" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 43.797 to 43.828 s</title></rect>
+<rect x="705.56" y="169" width="65.85" height="30" fill="#23827c"><title>OPEN 43.828 to 48.860 s</title></rect>
+<rect x="771.41" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 48.860 to 48.891 s</title></rect>
+<rect x="771.82" y="169" width="1.64" height="30" fill="#ef9450"><title>CLOSED 48.891 to 49.016 s</title></rect>
+<rect x="773.45" y="169" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 49.016 to 49.047 s</title></rect>
+<rect x="773.86" y="169" width="13.30" height="30" fill="#23827c"><title>OPEN 49.047 to 50.063 s</title></rect>
+<rect x="787.15" y="169" width="3.47" height="30" fill="#b7c3cd"><title>UNKNOWN 50.063 to 50.328 s</title></rect>
+<rect x="790.62" y="169" width="1.64" height="30" fill="#23827c"><title>OPEN 50.328 to 50.453 s</title></rect>
+<rect x="792.26" y="169" width="1.85" height="30" fill="#b7c3cd"><title>UNKNOWN 50.453 to 50.594 s</title></rect>
+<rect x="794.10" y="169" width="0.82" height="30" fill="#ef9450"><title>CLOSED 50.594 to 50.657 s</title></rect>
+<rect x="794.93" y="169" width="3.06" height="30" fill="#b7c3cd"><title>UNKNOWN 50.657 to 50.891 s</title></rect>
+<rect x="797.99" y="169" width="0.41" height="30" fill="#23827c"><title>OPEN 50.891 to 50.922 s</title></rect>
+<rect x="798.40" y="169" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 50.922 to 50.985 s</title></rect>
+<rect x="799.22" y="169" width="24.94" height="30" fill="#23827c"><title>OPEN 50.985 to 52.891 s</title></rect>
+<rect x="824.16" y="169" width="2.04" height="30" fill="#ef9450"><title>CLOSED 52.891 to 53.047 s</title></rect>
+<rect x="826.21" y="169" width="19.84" height="30" fill="#23827c"><title>OPEN 53.047 to 54.563 s</title></rect>
+<rect x="846.04" y="169" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 54.563 to 54.625 s</title></rect>
+<rect x="846.86" y="169" width="0.42" height="30" fill="#ef9450"><title>CLOSED 54.625 to 54.657 s</title></rect>
+<rect x="847.27" y="169" width="1.83" height="30" fill="#b7c3cd"><title>UNKNOWN 54.657 to 54.797 s</title></rect>
+<rect x="849.11" y="169" width="7.37" height="30" fill="#23827c"><title>OPEN 54.797 to 55.360 s</title></rect>
+<rect x="856.47" y="169" width="1.64" height="30" fill="#b7c3cd"><title>UNKNOWN 55.360 to 55.485 s</title></rect>
+<rect x="858.11" y="169" width="26.17" height="30" fill="#23827c"><title>OPEN 55.485 to 57.485 s</title></rect>
+<rect x="884.28" y="169" width="2.66" height="30" fill="#ef9450"><title>CLOSED 57.485 to 57.688 s</title></rect>
+<rect x="886.94" y="169" width="26.58" height="30" fill="#23827c"><title>OPEN 57.688 to 59.719 s</title></rect>
+<rect x="913.52" y="169" width="3.06" height="30" fill="#ef9450"><title>CLOSED 59.719 to 59.953 s</title></rect>
+<rect x="916.58" y="169" width="0.42" height="30" fill="#23827c"><title>OPEN 59.953 to 59.985 s</title></rect>
+<path d="M377.18 164v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="36" y="241" font-size="15" font-weight="600">CNN</text>
+<text x="937" y="241" font-size="14" font-weight="400">90.3% known</text>
+<rect x="132.00" y="220" width="17.80" height="30" fill="#23827c"><title>OPEN 0.000 to 1.360 s</title></rect>
+<rect x="149.80" y="220" width="1.83" height="30" fill="#ef9450"><title>CLOSED 1.360 to 1.500 s</title></rect>
+<rect x="151.63" y="220" width="1.23" height="30" fill="#b7c3cd"><title>UNKNOWN 1.500 to 1.594 s</title></rect>
+<rect x="152.86" y="220" width="4.10" height="30" fill="#23827c"><title>OPEN 1.594 to 1.907 s</title></rect>
+<rect x="156.96" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 1.907 to 1.938 s</title></rect>
+<rect x="157.36" y="220" width="57.45" height="30" fill="#23827c"><title>OPEN 1.938 to 6.328 s</title></rect>
+<rect x="214.81" y="220" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 6.328 to 6.360 s</title></rect>
+<rect x="215.23" y="220" width="2.66" height="30" fill="#ef9450"><title>CLOSED 6.360 to 6.563 s</title></rect>
+<rect x="217.89" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 6.563 to 6.594 s</title></rect>
+<rect x="218.29" y="220" width="1.02" height="30" fill="#b7c3cd"><title>UNKNOWN 6.594 to 6.672 s</title></rect>
+<rect x="219.31" y="220" width="0.82" height="30" fill="#23827c"><title>OPEN 6.672 to 6.735 s</title></rect>
+<rect x="220.14" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 6.735 to 6.766 s</title></rect>
+<rect x="220.54" y="220" width="1.23" height="30" fill="#23827c"><title>OPEN 6.766 to 6.860 s</title></rect>
+<rect x="221.77" y="220" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 6.860 to 6.922 s</title></rect>
+<rect x="222.59" y="220" width="1.85" height="30" fill="#23827c"><title>OPEN 6.922 to 7.063 s</title></rect>
+<rect x="224.43" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 7.063 to 7.094 s</title></rect>
+<rect x="224.84" y="220" width="1.43" height="30" fill="#23827c"><title>OPEN 7.094 to 7.203 s</title></rect>
+<rect x="226.26" y="220" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 7.203 to 7.235 s</title></rect>
+<rect x="226.68" y="220" width="13.49" height="30" fill="#23827c"><title>OPEN 7.235 to 8.266 s</title></rect>
+<rect x="240.17" y="220" width="2.66" height="30" fill="#ef9450"><title>CLOSED 8.266 to 8.469 s</title></rect>
+<rect x="242.83" y="220" width="8.79" height="30" fill="#23827c"><title>OPEN 8.469 to 9.141 s</title></rect>
+<rect x="251.62" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 9.141 to 9.172 s</title></rect>
+<rect x="252.03" y="220" width="47.03" height="30" fill="#23827c"><title>OPEN 9.172 to 12.766 s</title></rect>
+<rect x="299.06" y="220" width="1.64" height="30" fill="#ef9450"><title>CLOSED 12.766 to 12.891 s</title></rect>
+<rect x="300.70" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 12.891 to 12.922 s</title></rect>
+<rect x="301.11" y="220" width="1.44" height="30" fill="#23827c"><title>OPEN 12.922 to 13.032 s</title></rect>
+<rect x="302.54" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 13.032 to 13.063 s</title></rect>
+<rect x="302.95" y="220" width="34.14" height="30" fill="#23827c"><title>OPEN 13.063 to 15.672 s</title></rect>
+<rect x="337.09" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 15.672 to 15.719 s</title></rect>
+<rect x="337.71" y="220" width="1.43" height="30" fill="#ef9450"><title>CLOSED 15.719 to 15.828 s</title></rect>
+<rect x="339.13" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 15.828 to 15.875 s</title></rect>
+<rect x="339.75" y="220" width="17.80" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="357.55" y="220" width="26.98" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="384.53" y="220" width="4.71" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.657 s</title></rect>
+<rect x="389.24" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 19.657 to 19.688 s</title></rect>
+<rect x="389.65" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 19.688 to 19.719 s</title></rect>
+<rect x="390.05" y="220" width="6.14" height="30" fill="#23827c"><title>OPEN 19.719 to 20.188 s</title></rect>
+<rect x="396.19" y="220" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 20.188 to 20.250 s</title></rect>
+<rect x="397.00" y="220" width="1.02" height="30" fill="#23827c"><title>OPEN 20.250 to 20.328 s</title></rect>
+<rect x="398.02" y="220" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 20.328 to 20.360 s</title></rect>
+<rect x="398.44" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 20.360 to 20.391 s</title></rect>
+<rect x="398.85" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 20.391 to 20.438 s</title></rect>
+<rect x="399.46" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 20.438 to 20.469 s</title></rect>
+<rect x="399.87" y="220" width="2.46" height="30" fill="#b7c3cd"><title>UNKNOWN 20.469 to 20.657 s</title></rect>
+<rect x="402.33" y="220" width="3.06" height="30" fill="#23827c"><title>OPEN 20.657 to 20.891 s</title></rect>
+<rect x="405.39" y="220" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 20.891 to 20.953 s</title></rect>
+<rect x="406.20" y="220" width="8.79" height="30" fill="#23827c"><title>OPEN 20.953 to 21.625 s</title></rect>
+<rect x="415.00" y="220" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 21.625 to 21.657 s</title></rect>
+<rect x="415.42" y="220" width="0.41" height="30" fill="#ef9450"><title>CLOSED 21.657 to 21.688 s</title></rect>
+<rect x="415.82" y="220" width="2.25" height="30" fill="#b7c3cd"><title>UNKNOWN 21.688 to 21.860 s</title></rect>
+<rect x="418.07" y="220" width="24.73" height="30" fill="#23827c"><title>OPEN 21.860 to 23.750 s</title></rect>
+<rect x="442.81" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 23.750 to 23.797 s</title></rect>
+<rect x="443.42" y="220" width="0.82" height="30" fill="#ef9450"><title>CLOSED 23.797 to 23.860 s</title></rect>
+<rect x="444.25" y="220" width="1.02" height="30" fill="#b7c3cd"><title>UNKNOWN 23.860 to 23.938 s</title></rect>
+<rect x="445.27" y="220" width="23.71" height="30" fill="#23827c"><title>OPEN 23.938 to 25.750 s</title></rect>
+<rect x="468.98" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 25.750 to 25.797 s</title></rect>
+<rect x="469.60" y="220" width="0.41" height="30" fill="#ef9450"><title>CLOSED 25.797 to 25.828 s</title></rect>
+<rect x="470.00" y="220" width="3.48" height="30" fill="#b7c3cd"><title>UNKNOWN 25.828 to 26.094 s</title></rect>
+<rect x="473.48" y="220" width="1.23" height="30" fill="#23827c"><title>OPEN 26.094 to 26.188 s</title></rect>
+<rect x="474.71" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 26.188 to 26.219 s</title></rect>
+<rect x="475.12" y="220" width="2.25" height="30" fill="#23827c"><title>OPEN 26.219 to 26.391 s</title></rect>
+<rect x="477.37" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 26.391 to 26.438 s</title></rect>
+<rect x="477.98" y="220" width="2.04" height="30" fill="#23827c"><title>OPEN 26.438 to 26.594 s</title></rect>
+<rect x="480.03" y="220" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 26.594 to 26.657 s</title></rect>
+<rect x="480.85" y="220" width="6.33" height="30" fill="#23827c"><title>OPEN 26.657 to 27.141 s</title></rect>
+<rect x="487.18" y="220" width="1.64" height="30" fill="#b7c3cd"><title>UNKNOWN 27.141 to 27.266 s</title></rect>
+<rect x="488.82" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 27.266 to 27.297 s</title></rect>
+<rect x="489.23" y="220" width="1.64" height="30" fill="#b7c3cd"><title>UNKNOWN 27.297 to 27.422 s</title></rect>
+<rect x="490.86" y="220" width="7.98" height="30" fill="#23827c"><title>OPEN 27.422 to 28.032 s</title></rect>
+<rect x="498.84" y="220" width="1.64" height="30" fill="#ef9450"><title>CLOSED 28.032 to 28.157 s</title></rect>
+<rect x="500.48" y="220" width="1.64" height="30" fill="#b7c3cd"><title>UNKNOWN 28.157 to 28.282 s</title></rect>
+<rect x="502.12" y="220" width="1.02" height="30" fill="#23827c"><title>OPEN 28.282 to 28.360 s</title></rect>
+<rect x="503.14" y="220" width="2.25" height="30" fill="#b7c3cd"><title>UNKNOWN 28.360 to 28.532 s</title></rect>
+<rect x="505.39" y="220" width="22.08" height="30" fill="#23827c"><title>OPEN 28.532 to 30.219 s</title></rect>
+<rect x="527.46" y="220" width="1.85" height="30" fill="#ef9450"><title>CLOSED 30.219 to 30.360 s</title></rect>
+<rect x="529.31" y="220" width="1.43" height="30" fill="#b7c3cd"><title>UNKNOWN 30.360 to 30.469 s</title></rect>
+<rect x="530.74" y="220" width="26.17" height="30" fill="#23827c"><title>OPEN 30.469 to 32.469 s</title></rect>
+<rect x="556.91" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 32.469 to 32.500 s</title></rect>
+<rect x="557.31" y="220" width="1.64" height="30" fill="#ef9450"><title>CLOSED 32.500 to 32.625 s</title></rect>
+<rect x="558.95" y="220" width="1.44" height="30" fill="#b7c3cd"><title>UNKNOWN 32.625 to 32.735 s</title></rect>
+<rect x="560.39" y="220" width="22.69" height="30" fill="#23827c"><title>OPEN 32.735 to 34.469 s</title></rect>
+<rect x="583.08" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 34.469 to 34.500 s</title></rect>
+<rect x="583.49" y="220" width="1.64" height="30" fill="#ef9450"><title>CLOSED 34.500 to 34.625 s</title></rect>
+<rect x="585.12" y="220" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 34.625 to 34.688 s</title></rect>
+<rect x="585.95" y="220" width="17.17" height="30" fill="#23827c"><title>OPEN 34.688 to 36.000 s</title></rect>
+<rect x="603.12" y="220" width="1.23" height="30" fill="#b7c3cd"><title>UNKNOWN 36.000 to 36.094 s</title></rect>
+<rect x="604.35" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 36.094 to 36.125 s</title></rect>
+<rect x="604.75" y="220" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 36.125 to 36.157 s</title></rect>
+<rect x="605.17" y="220" width="0.81" height="30" fill="#23827c"><title>OPEN 36.157 to 36.219 s</title></rect>
+<rect x="605.98" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 36.219 to 36.250 s</title></rect>
+<rect x="606.39" y="220" width="1.85" height="30" fill="#23827c"><title>OPEN 36.250 to 36.391 s</title></rect>
+<rect x="608.23" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 36.391 to 36.438 s</title></rect>
+<rect x="608.85" y="220" width="2.87" height="30" fill="#23827c"><title>OPEN 36.438 to 36.657 s</title></rect>
+<rect x="611.72" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 36.657 to 36.688 s</title></rect>
+<rect x="612.12" y="220" width="1.02" height="30" fill="#23827c"><title>OPEN 36.688 to 36.766 s</title></rect>
+<rect x="613.14" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 36.766 to 36.797 s</title></rect>
+<rect x="613.55" y="220" width="9.00" height="30" fill="#23827c"><title>OPEN 36.797 to 37.485 s</title></rect>
+<rect x="622.55" y="220" width="1.02" height="30" fill="#ef9450"><title>CLOSED 37.485 to 37.563 s</title></rect>
+<rect x="623.57" y="220" width="4.70" height="30" fill="#23827c"><title>OPEN 37.563 to 37.922 s</title></rect>
+<rect x="628.27" y="220" width="1.44" height="30" fill="#ef9450"><title>CLOSED 37.922 to 38.032 s</title></rect>
+<rect x="629.71" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 38.032 to 38.063 s</title></rect>
+<rect x="630.12" y="220" width="10.01" height="30" fill="#23827c"><title>OPEN 38.063 to 38.828 s</title></rect>
+<rect x="640.13" y="220" width="1.23" height="30" fill="#b7c3cd"><title>UNKNOWN 38.828 to 38.922 s</title></rect>
+<rect x="641.36" y="220" width="10.84" height="30" fill="#23827c"><title>OPEN 38.922 to 39.750 s</title></rect>
+<rect x="652.19" y="220" width="2.25" height="30" fill="#ef9450"><title>CLOSED 39.750 to 39.922 s</title></rect>
+<rect x="654.44" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 39.922 to 39.969 s</title></rect>
+<rect x="655.06" y="220" width="21.27" height="30" fill="#23827c"><title>OPEN 39.969 to 41.594 s</title></rect>
+<rect x="676.32" y="220" width="3.06" height="30" fill="#ef9450"><title>CLOSED 41.594 to 41.828 s</title></rect>
+<rect x="679.39" y="220" width="22.71" height="30" fill="#23827c"><title>OPEN 41.828 to 43.563 s</title></rect>
+<rect x="702.09" y="220" width="2.45" height="30" fill="#ef9450"><title>CLOSED 43.563 to 43.750 s</title></rect>
+<rect x="704.54" y="220" width="1.44" height="30" fill="#b7c3cd"><title>UNKNOWN 43.750 to 43.860 s</title></rect>
+<rect x="705.98" y="220" width="47.44" height="30" fill="#23827c"><title>OPEN 43.860 to 47.485 s</title></rect>
+<rect x="753.42" y="220" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 47.485 to 47.547 s</title></rect>
+<rect x="754.23" y="220" width="6.75" height="30" fill="#23827c"><title>OPEN 47.547 to 48.063 s</title></rect>
+<rect x="760.98" y="220" width="2.45" height="30" fill="#b7c3cd"><title>UNKNOWN 48.063 to 48.250 s</title></rect>
+<rect x="763.43" y="220" width="1.23" height="30" fill="#23827c"><title>OPEN 48.250 to 48.344 s</title></rect>
+<rect x="764.66" y="220" width="2.87" height="30" fill="#b7c3cd"><title>UNKNOWN 48.344 to 48.563 s</title></rect>
+<rect x="767.52" y="220" width="4.29" height="30" fill="#23827c"><title>OPEN 48.563 to 48.891 s</title></rect>
+<rect x="771.82" y="220" width="1.23" height="30" fill="#ef9450"><title>CLOSED 48.891 to 48.985 s</title></rect>
+<rect x="773.05" y="220" width="2.85" height="30" fill="#23827c"><title>OPEN 48.985 to 49.203 s</title></rect>
+<rect x="775.90" y="220" width="2.05" height="30" fill="#b7c3cd"><title>UNKNOWN 49.203 to 49.360 s</title></rect>
+<rect x="777.95" y="220" width="0.41" height="30" fill="#ef9450"><title>CLOSED 49.360 to 49.391 s</title></rect>
+<rect x="778.36" y="220" width="0.81" height="30" fill="#23827c"><title>OPEN 49.391 to 49.453 s</title></rect>
+<rect x="779.17" y="220" width="1.23" height="30" fill="#b7c3cd"><title>UNKNOWN 49.453 to 49.547 s</title></rect>
+<rect x="780.40" y="220" width="1.44" height="30" fill="#ef9450"><title>CLOSED 49.547 to 49.657 s</title></rect>
+<rect x="781.84" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 49.657 to 49.688 s</title></rect>
+<rect x="782.25" y="220" width="0.41" height="30" fill="#ef9450"><title>CLOSED 49.688 to 49.719 s</title></rect>
+<rect x="782.65" y="220" width="1.43" height="30" fill="#b7c3cd"><title>UNKNOWN 49.719 to 49.828 s</title></rect>
+<rect x="784.08" y="220" width="0.42" height="30" fill="#ef9450"><title>CLOSED 49.828 to 49.860 s</title></rect>
+<rect x="784.50" y="220" width="4.70" height="30" fill="#b7c3cd"><title>UNKNOWN 49.860 to 50.219 s</title></rect>
+<rect x="789.20" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 50.219 to 50.250 s</title></rect>
+<rect x="789.60" y="220" width="2.46" height="30" fill="#b7c3cd"><title>UNKNOWN 50.250 to 50.438 s</title></rect>
+<rect x="792.06" y="220" width="0.20" height="30" fill="#23827c"><title>OPEN 50.438 to 50.453 s</title></rect>
+<rect x="792.26" y="220" width="0.62" height="30" fill="#b7c3cd"><title>UNKNOWN 50.453 to 50.500 s</title></rect>
+<rect x="792.87" y="220" width="0.82" height="30" fill="#23827c"><title>OPEN 50.500 to 50.563 s</title></rect>
+<rect x="793.70" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 50.563 to 50.594 s</title></rect>
+<rect x="794.10" y="220" width="30.06" height="30" fill="#23827c"><title>OPEN 50.594 to 52.891 s</title></rect>
+<rect x="824.16" y="220" width="1.64" height="30" fill="#ef9450"><title>CLOSED 52.891 to 53.016 s</title></rect>
+<rect x="825.80" y="220" width="20.65" height="30" fill="#23827c"><title>OPEN 53.016 to 54.594 s</title></rect>
+<rect x="846.45" y="220" width="2.04" height="30" fill="#ef9450"><title>CLOSED 54.594 to 54.750 s</title></rect>
+<rect x="848.49" y="220" width="1.85" height="30" fill="#b7c3cd"><title>UNKNOWN 54.750 to 54.891 s</title></rect>
+<rect x="850.34" y="220" width="0.81" height="30" fill="#ef9450"><title>CLOSED 54.891 to 54.953 s</title></rect>
+<rect x="851.15" y="220" width="5.33" height="30" fill="#b7c3cd"><title>UNKNOWN 54.953 to 55.360 s</title></rect>
+<rect x="856.47" y="220" width="1.22" height="30" fill="#ef9450"><title>CLOSED 55.360 to 55.453 s</title></rect>
+<rect x="857.69" y="220" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 55.453 to 55.516 s</title></rect>
+<rect x="858.52" y="220" width="0.41" height="30" fill="#23827c"><title>OPEN 55.516 to 55.547 s</title></rect>
+<rect x="858.92" y="220" width="1.02" height="30" fill="#b7c3cd"><title>UNKNOWN 55.547 to 55.625 s</title></rect>
+<rect x="859.94" y="220" width="24.34" height="30" fill="#23827c"><title>OPEN 55.625 to 57.485 s</title></rect>
+<rect x="884.28" y="220" width="1.83" height="30" fill="#ef9450"><title>CLOSED 57.485 to 57.625 s</title></rect>
+<rect x="886.12" y="220" width="27.81" height="30" fill="#23827c"><title>OPEN 57.625 to 59.750 s</title></rect>
+<rect x="913.92" y="220" width="2.25" height="30" fill="#ef9450"><title>CLOSED 59.750 to 59.922 s</title></rect>
+<rect x="916.18" y="220" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 59.922 to 59.953 s</title></rect>
+<rect x="916.58" y="220" width="0.42" height="30" fill="#23827c"><title>OPEN 59.953 to 59.985 s</title></rect>
+<path d="M377.18 215v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="36" y="292" font-size="15" font-weight="600">FUSION</text>
+<text x="937" y="292" font-size="14" font-weight="400">97.5% known</text>
+<rect x="132.00" y="271" width="17.80" height="30" fill="#23827c"><title>OPEN 0.000 to 1.360 s</title></rect>
+<rect x="149.80" y="271" width="2.25" height="30" fill="#ef9450"><title>CLOSED 1.360 to 1.532 s</title></rect>
+<rect x="152.05" y="271" width="2.04" height="30" fill="#b7c3cd"><title>UNKNOWN 1.532 to 1.688 s</title></rect>
+<rect x="154.09" y="271" width="61.14" height="30" fill="#23827c"><title>OPEN 1.688 to 6.360 s</title></rect>
+<rect x="215.23" y="271" width="2.66" height="30" fill="#ef9450"><title>CLOSED 6.360 to 6.563 s</title></rect>
+<rect x="217.89" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 6.563 to 6.594 s</title></rect>
+<rect x="218.29" y="271" width="21.88" height="30" fill="#23827c"><title>OPEN 6.594 to 8.266 s</title></rect>
+<rect x="240.17" y="271" width="2.66" height="30" fill="#ef9450"><title>CLOSED 8.266 to 8.469 s</title></rect>
+<rect x="242.83" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 8.469 to 8.500 s</title></rect>
+<rect x="243.24" y="271" width="55.83" height="30" fill="#23827c"><title>OPEN 8.500 to 12.766 s</title></rect>
+<rect x="299.06" y="271" width="3.48" height="30" fill="#ef9450"><title>CLOSED 12.766 to 13.032 s</title></rect>
+<rect x="302.54" y="271" width="34.76" height="30" fill="#23827c"><title>OPEN 13.032 to 15.688 s</title></rect>
+<rect x="337.30" y="271" width="2.45" height="30" fill="#ef9450"><title>CLOSED 15.688 to 15.875 s</title></rect>
+<rect x="339.75" y="271" width="17.80" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="357.55" y="271" width="26.98" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="384.53" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.328 s</title></rect>
+<rect x="384.94" y="271" width="30.06" height="30" fill="#23827c"><title>OPEN 19.328 to 21.625 s</title></rect>
+<rect x="415.00" y="271" width="1.23" height="30" fill="#ef9450"><title>CLOSED 21.625 to 21.719 s</title></rect>
+<rect x="416.23" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 21.719 to 21.750 s</title></rect>
+<rect x="416.63" y="271" width="26.17" height="30" fill="#23827c"><title>OPEN 21.750 to 23.750 s</title></rect>
+<rect x="442.81" y="271" width="2.46" height="30" fill="#ef9450"><title>CLOSED 23.750 to 23.938 s</title></rect>
+<rect x="445.27" y="271" width="24.33" height="30" fill="#23827c"><title>OPEN 23.938 to 25.797 s</title></rect>
+<rect x="469.60" y="271" width="1.44" height="30" fill="#ef9450"><title>CLOSED 25.797 to 25.907 s</title></rect>
+<rect x="471.03" y="271" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 25.907 to 25.969 s</title></rect>
+<rect x="471.85" y="271" width="27.00" height="30" fill="#23827c"><title>OPEN 25.969 to 28.032 s</title></rect>
+<rect x="498.84" y="271" width="2.04" height="30" fill="#ef9450"><title>CLOSED 28.032 to 28.188 s</title></rect>
+<rect x="500.89" y="271" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 28.188 to 28.250 s</title></rect>
+<rect x="501.70" y="271" width="25.77" height="30" fill="#23827c"><title>OPEN 28.250 to 30.219 s</title></rect>
+<rect x="527.46" y="271" width="2.25" height="30" fill="#ef9450"><title>CLOSED 30.219 to 30.391 s</title></rect>
+<rect x="529.72" y="271" width="1.02" height="30" fill="#b7c3cd"><title>UNKNOWN 30.391 to 30.469 s</title></rect>
+<rect x="530.74" y="271" width="26.58" height="30" fill="#23827c"><title>OPEN 30.469 to 32.500 s</title></rect>
+<rect x="557.31" y="271" width="2.46" height="30" fill="#ef9450"><title>CLOSED 32.500 to 32.688 s</title></rect>
+<rect x="559.77" y="271" width="23.31" height="30" fill="#23827c"><title>OPEN 32.688 to 34.469 s</title></rect>
+<rect x="583.08" y="271" width="2.04" height="30" fill="#ef9450"><title>CLOSED 34.469 to 34.625 s</title></rect>
+<rect x="585.12" y="271" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 34.625 to 34.657 s</title></rect>
+<rect x="585.54" y="271" width="36.59" height="30" fill="#23827c"><title>OPEN 34.657 to 37.453 s</title></rect>
+<rect x="622.13" y="271" width="1.85" height="30" fill="#ef9450"><title>CLOSED 37.453 to 37.594 s</title></rect>
+<rect x="623.98" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 37.594 to 37.625 s</title></rect>
+<rect x="624.38" y="271" width="3.89" height="30" fill="#23827c"><title>OPEN 37.625 to 37.922 s</title></rect>
+<rect x="628.27" y="271" width="2.25" height="30" fill="#ef9450"><title>CLOSED 37.922 to 38.094 s</title></rect>
+<rect x="630.52" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 38.094 to 38.125 s</title></rect>
+<rect x="630.93" y="271" width="21.27" height="30" fill="#23827c"><title>OPEN 38.125 to 39.750 s</title></rect>
+<rect x="652.19" y="271" width="3.27" height="30" fill="#ef9450"><title>CLOSED 39.750 to 40.000 s</title></rect>
+<rect x="655.46" y="271" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 40.000 to 40.032 s</title></rect>
+<rect x="655.88" y="271" width="20.44" height="30" fill="#23827c"><title>OPEN 40.032 to 41.594 s</title></rect>
+<rect x="676.32" y="271" width="3.06" height="30" fill="#ef9450"><title>CLOSED 41.594 to 41.828 s</title></rect>
+<rect x="679.39" y="271" width="0.42" height="30" fill="#b7c3cd"><title>UNKNOWN 41.828 to 41.860 s</title></rect>
+<rect x="679.81" y="271" width="22.29" height="30" fill="#23827c"><title>OPEN 41.860 to 43.563 s</title></rect>
+<rect x="702.09" y="271" width="3.06" height="30" fill="#ef9450"><title>CLOSED 43.563 to 43.797 s</title></rect>
+<rect x="705.15" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 43.797 to 43.828 s</title></rect>
+<rect x="705.56" y="271" width="65.85" height="30" fill="#23827c"><title>OPEN 43.828 to 48.860 s</title></rect>
+<rect x="771.41" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 48.860 to 48.891 s</title></rect>
+<rect x="771.82" y="271" width="1.23" height="30" fill="#ef9450"><title>CLOSED 48.891 to 48.985 s</title></rect>
+<rect x="773.05" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 48.985 to 49.016 s</title></rect>
+<rect x="773.45" y="271" width="13.70" height="30" fill="#23827c"><title>OPEN 49.016 to 50.063 s</title></rect>
+<rect x="787.15" y="271" width="3.47" height="30" fill="#b7c3cd"><title>UNKNOWN 50.063 to 50.328 s</title></rect>
+<rect x="790.62" y="271" width="2.67" height="30" fill="#23827c"><title>OPEN 50.328 to 50.532 s</title></rect>
+<rect x="793.29" y="271" width="2.04" height="30" fill="#b7c3cd"><title>UNKNOWN 50.532 to 50.688 s</title></rect>
+<rect x="795.33" y="271" width="1.43" height="30" fill="#23827c"><title>OPEN 50.688 to 50.797 s</title></rect>
+<rect x="796.76" y="271" width="0.82" height="30" fill="#b7c3cd"><title>UNKNOWN 50.797 to 50.860 s</title></rect>
+<rect x="797.58" y="271" width="26.58" height="30" fill="#23827c"><title>OPEN 50.860 to 52.891 s</title></rect>
+<rect x="824.16" y="271" width="2.04" height="30" fill="#ef9450"><title>CLOSED 52.891 to 53.047 s</title></rect>
+<rect x="826.21" y="271" width="19.84" height="30" fill="#23827c"><title>OPEN 53.047 to 54.563 s</title></rect>
+<rect x="846.04" y="271" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 54.563 to 54.625 s</title></rect>
+<rect x="846.86" y="271" width="0.82" height="30" fill="#ef9450"><title>CLOSED 54.625 to 54.688 s</title></rect>
+<rect x="847.68" y="271" width="0.81" height="30" fill="#b7c3cd"><title>UNKNOWN 54.688 to 54.750 s</title></rect>
+<rect x="848.49" y="271" width="7.98" height="30" fill="#23827c"><title>OPEN 54.750 to 55.360 s</title></rect>
+<rect x="856.47" y="271" width="1.64" height="30" fill="#b7c3cd"><title>UNKNOWN 55.360 to 55.485 s</title></rect>
+<rect x="858.11" y="271" width="26.17" height="30" fill="#23827c"><title>OPEN 55.485 to 57.485 s</title></rect>
+<rect x="884.28" y="271" width="2.25" height="30" fill="#ef9450"><title>CLOSED 57.485 to 57.657 s</title></rect>
+<rect x="886.53" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 57.657 to 57.688 s</title></rect>
+<rect x="886.94" y="271" width="26.58" height="30" fill="#23827c"><title>OPEN 57.688 to 59.719 s</title></rect>
+<rect x="913.52" y="271" width="0.41" height="30" fill="#b7c3cd"><title>UNKNOWN 59.719 to 59.750 s</title></rect>
+<rect x="913.92" y="271" width="2.66" height="30" fill="#ef9450"><title>CLOSED 59.750 to 59.953 s</title></rect>
+<rect x="916.58" y="271" width="0.42" height="30" fill="#23827c"><title>OPEN 59.953 to 59.985 s</title></rect>
+<path d="M377.18 266v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="118" y="327" font-size="13" font-weight="400">0.0s</text>
+<text x="275" y="327" font-size="13" font-weight="400">12.0s</text>
+<text x="432" y="327" font-size="13" font-weight="400">24.0s</text>
+<text x="589" y="327" font-size="13" font-weight="400">36.0s</text>
+<text x="746" y="327" font-size="13" font-weight="400">48.0s</text>
+<text x="903" y="327" font-size="13" font-weight="400">60.0s</text>
+<text x="36" y="383" font-size="18" font-weight="600">First selected alert at 18.735 seconds</text>
+<text x="36" y="426" font-size="15" font-weight="600">EAR</text>
+<text x="937" y="426" font-size="14" font-weight="400">99.6% known</text>
+<rect x="132.00" y="405" width="93.51" height="30" fill="#23827c"><title>OPEN 14.735 to 15.688 s</title></rect>
+<rect x="225.51" y="405" width="18.35" height="30" fill="#ef9450"><title>CLOSED 15.688 to 15.875 s</title></rect>
+<rect x="243.86" y="405" width="133.45" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="377.31" y="405" width="202.33" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="579.65" y="405" width="3.04" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.328 s</title></rect>
+<rect x="582.69" y="405" width="225.39" height="30" fill="#23827c"><title>OPEN 19.328 to 21.625 s</title></rect>
+<rect x="808.08" y="405" width="12.27" height="30" fill="#ef9450"><title>CLOSED 21.625 to 21.750 s</title></rect>
+<rect x="820.35" y="405" width="96.65" height="30" fill="#23827c"><title>OPEN 21.750 to 22.735 s</title></rect>
+<path d="M524.50 400v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="36" y="477" font-size="15" font-weight="600">CNN</text>
+<text x="937" y="477" font-size="14" font-weight="400">86.4% known</text>
+<rect x="132.00" y="456" width="91.94" height="30" fill="#23827c"><title>OPEN 14.735 to 15.672 s</title></rect>
+<rect x="223.94" y="456" width="4.61" height="30" fill="#b7c3cd"><title>UNKNOWN 15.672 to 15.719 s</title></rect>
+<rect x="228.56" y="456" width="10.70" height="30" fill="#ef9450"><title>CLOSED 15.719 to 15.828 s</title></rect>
+<rect x="239.25" y="456" width="4.61" height="30" fill="#b7c3cd"><title>UNKNOWN 15.828 to 15.875 s</title></rect>
+<rect x="243.86" y="456" width="133.45" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="377.31" y="456" width="202.33" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="579.65" y="456" width="35.32" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.657 s</title></rect>
+<rect x="614.97" y="456" width="3.04" height="30" fill="#23827c"><title>OPEN 19.657 to 19.688 s</title></rect>
+<rect x="618.01" y="456" width="3.04" height="30" fill="#b7c3cd"><title>UNKNOWN 19.688 to 19.719 s</title></rect>
+<rect x="621.06" y="456" width="46.02" height="30" fill="#23827c"><title>OPEN 19.719 to 20.188 s</title></rect>
+<rect x="667.08" y="456" width="6.08" height="30" fill="#b7c3cd"><title>UNKNOWN 20.188 to 20.250 s</title></rect>
+<rect x="673.16" y="456" width="7.65" height="30" fill="#23827c"><title>OPEN 20.250 to 20.328 s</title></rect>
+<rect x="680.81" y="456" width="3.14" height="30" fill="#b7c3cd"><title>UNKNOWN 20.328 to 20.360 s</title></rect>
+<rect x="683.95" y="456" width="3.04" height="30" fill="#23827c"><title>OPEN 20.360 to 20.391 s</title></rect>
+<rect x="686.99" y="456" width="4.61" height="30" fill="#b7c3cd"><title>UNKNOWN 20.391 to 20.438 s</title></rect>
+<rect x="691.61" y="456" width="3.04" height="30" fill="#23827c"><title>OPEN 20.438 to 20.469 s</title></rect>
+<rect x="694.65" y="456" width="18.45" height="30" fill="#b7c3cd"><title>UNKNOWN 20.469 to 20.657 s</title></rect>
+<rect x="713.10" y="456" width="22.96" height="30" fill="#23827c"><title>OPEN 20.657 to 20.891 s</title></rect>
+<rect x="736.06" y="456" width="6.08" height="30" fill="#b7c3cd"><title>UNKNOWN 20.891 to 20.953 s</title></rect>
+<rect x="742.14" y="456" width="65.94" height="30" fill="#23827c"><title>OPEN 20.953 to 21.625 s</title></rect>
+<rect x="808.08" y="456" width="3.14" height="30" fill="#b7c3cd"><title>UNKNOWN 21.625 to 21.657 s</title></rect>
+<rect x="811.22" y="456" width="3.04" height="30" fill="#ef9450"><title>CLOSED 21.657 to 21.688 s</title></rect>
+<rect x="814.26" y="456" width="16.88" height="30" fill="#b7c3cd"><title>UNKNOWN 21.688 to 21.860 s</title></rect>
+<rect x="831.14" y="456" width="85.86" height="30" fill="#23827c"><title>OPEN 21.860 to 22.735 s</title></rect>
+<path d="M524.50 451v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="36" y="528" font-size="15" font-weight="600">FUSION</text>
+<text x="937" y="528" font-size="14" font-weight="400">99.2% known</text>
+<rect x="132.00" y="507" width="93.51" height="30" fill="#23827c"><title>OPEN 14.735 to 15.688 s</title></rect>
+<rect x="225.51" y="507" width="18.35" height="30" fill="#ef9450"><title>CLOSED 15.688 to 15.875 s</title></rect>
+<rect x="243.86" y="507" width="133.45" height="30" fill="#23827c"><title>OPEN 15.875 to 17.235 s</title></rect>
+<rect x="377.31" y="507" width="202.33" height="30" fill="#ef9450"><title>CLOSED 17.235 to 19.297 s</title></rect>
+<rect x="579.65" y="507" width="3.04" height="30" fill="#b7c3cd"><title>UNKNOWN 19.297 to 19.328 s</title></rect>
+<rect x="582.69" y="507" width="225.39" height="30" fill="#23827c"><title>OPEN 19.328 to 21.625 s</title></rect>
+<rect x="808.08" y="507" width="9.22" height="30" fill="#ef9450"><title>CLOSED 21.625 to 21.719 s</title></rect>
+<rect x="817.31" y="507" width="3.04" height="30" fill="#b7c3cd"><title>UNKNOWN 21.719 to 21.750 s</title></rect>
+<rect x="820.35" y="507" width="96.65" height="30" fill="#23827c"><title>OPEN 21.750 to 22.735 s</title></rect>
+<path d="M524.50 502v40" stroke="#9f3147" stroke-width="4"><title>Alert at 18.735 s</title></path>
+<text x="118" y="563" font-size="13" font-weight="400">14.7s</text>
+<text x="275" y="563" font-size="13" font-weight="400">16.3s</text>
+<text x="432" y="563" font-size="13" font-weight="400">17.9s</text>
+<text x="589" y="563" font-size="13" font-weight="400">19.5s</text>
+<text x="746" y="563" font-size="13" font-weight="400">21.1s</text>
+<text x="903" y="563" font-size="13" font-weight="400">22.7s</text>
+<text x="36" y="667" font-size="14" font-weight="400">Known is the share of samples with a bilateral decision. The chart contains predictions only.</text>
+</g></svg>

@@ -1,0 +1,8 @@
+{
+  "ear_calibration": {
+    "slope": -68.02365571160658,
+    "intercept": 16.765849562697486
+  },
+  "alpha": 0.25,
+  "fusion_threshold": 0.5
+}

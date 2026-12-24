@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "development_export_unvalidated_on_jetson",
+  "checkpoint_sha256": "a3ae1c6d0cf5f36992a8fd2fff1165e2c339d68a4d2b07e6d6e5552868a23b87",
+  "onnx_sha256": "c08667da52245d44caab61261d9b8386b1f41f26b7435828b2a7fe12a15027b6",
+  "preprocess": {
+    "width": 64,
+    "height": 32,
+    "channels": 3,
+    "scale": "channel_standardize",
+    "resize": "PIL_BILINEAR",
+    "crop": "width_1.6_height_0.8",
+    "order": "RGB",
+    "min_std_pixels": 12.0
+  },
+  "opset": 11,
+  "torch_version": "2.14.1+cu126",
+  "onnx_version": "1.19.0"
+}
